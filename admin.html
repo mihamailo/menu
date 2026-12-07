@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Меню: редактор</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+  /* Same palette as the menu page; one column of seven day forms, a sticky save bar at the bottom. */
+  :root {
+    --bg: #f3f5ee; --card: #ffffff; --fg: #23281f; --muted: #6b7363; --line: #dfe4d6;
+    --accent: #b4325a; --accent-soft: #f8e3ea; --herb: #4f6b3a; --herb-soft: #e6eedc;
+    --ok: #2f7a3e; --bad: #b42d2d;
+    --font-hand: "Caveat", "Segoe Print", cursive;
+    --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171a15; --card: #20241d; --fg: #eef1e8; --muted: #a2ab98; --line: #333a2d;
+      --accent: #f07a9c; --accent-soft: #3a2029; --herb: #a9c78e; --herb-soft: #26301f;
+      --ok: #7fcf8e; --bad: #f08a8a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+  .wrap {
+    max-width: 640px; margin: 0 auto; display: grid; gap: 16px;
+    padding-top: max(24px, env(safe-area-inset-top, 0px)); padding-bottom: 120px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .hello { font-family: var(--font-hand); font-size: 1.6rem; color: var(--accent); line-height: 1.1; }
+  h1 { margin: 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  .sub a { color: var(--accent); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+  label.lbl { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--herb); }
+  input[type=text], input[type=date], input[type=password] {
+    width: 100%; font: inherit; color: var(--fg); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row input { flex: 1; min-width: 160px; }
+  .hint { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+  .dayhead { display: flex; align-items: baseline; gap: 10px; }
+  .dname { font-weight: 800; font-size: 1.05rem; }
+  .ddate { color: var(--muted); font-size: 0.9rem; }
+
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+  .btn-soft { background: var(--accent-soft); color: var(--accent); }
+  .btn-main { background: var(--accent); color: var(--card); padding: 12px 22px; }
+  .btn-main:disabled { opacity: 0.6; cursor: default; }
+
+  details.card summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+  details.card summary::-webkit-details-marker { display: none; }
+  details.card ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.9rem; display: grid; gap: 4px; }
+  details.card a { color: var(--accent); }
+  .keystate { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+    padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .bar-in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .status { flex: 1; min-width: 0; font-size: 0.9rem; color: var(--muted); }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hello">Наше меню</div>
+    <h1>Редактор меню</h1>
+    <p class="sub">Измените блюда и нажмите «Сохранить». <a href="./" target="_blank" rel="noopener">Открыть сайт</a></p>
+  </header>
+
+  <details class="card" id="keybox">
+    <summary>Ключ GitHub <span class="keystate" id="keystate"></span></summary>
+    <p class="hint">Нужен один раз на этом устройстве, чтобы сохранять изменения. Хранится только в этом браузере.</p>
+    <ol>
+      <li>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a>.</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>menu</b>.</li>
+      <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+      <li>Создайте ключ, скопируйте и вставьте сюда.</li>
+    </ol>
+    <div class="row">
+      <input type="password" id="token" placeholder="github_pat_…" autocomplete="off">
+      <button class="btn-soft" id="savekey" type="button">Запомнить</button>
+      <button class="btn-soft" id="forgetkey" type="button">Забыть</button>
+    </div>
+  </details>
+
+  <section class="card">
+    <label class="lbl" for="week">Неделя начинается (понедельник)</label>
+    <div class="row">
+      <input type="date" id="week">
+      <button class="btn-soft" id="nextweek" type="button">Следующая неделя</button>
+    </div>
+  </section>
+
+  <div id="days" style="display:grid;gap:12px"></div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <span class="status" id="status" role="status">Загружаю меню…</span>
+    <button class="btn-main" id="save" type="button">Сохранить</button>
+  </div>
+</div>
+
+<script>
+  const API = "https://api.github.com/repos/mihamailo/menu/contents/menu.json";
+  const DAY_NAMES = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+  const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  const $ = id => document.getElementById(id);
+
+  let token = "";
+  try { token = localStorage.getItem("gh-token") || ""; } catch (e) {}
+
+  const b64enc = s => { let bin = ""; new TextEncoder().encode(s).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); };
+  const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+  const headers = () => ({ Authorization: "Bearer " + token, Accept: "application/vnd.github+json" });
+
+  function setStatus(text, kind) { const el = $("status"); el.textContent = text; el.className = "status" + (kind ? " " + kind : ""); }
+  function showKeyState() { $("keystate").textContent = token ? "сохранён ✓" : "не задан"; }
+
+  // Dates: keep them local and snap any date to its Monday.
+  const toISO = dt => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+  const fromISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const monday = dt => { const x = new Date(dt); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+
+  function buildDays(days) {
+    $("days").innerHTML = DAY_NAMES.map((name, i) => `
+      <section class="card">
+        <div class="dayhead"><span class="dname">${name}</span><span class="ddate" id="date-${i}"></span></div>
+        <label class="lbl" for="dish-${i}">Блюдо</label>
+        <input type="text" id="dish-${i}">
+        <label class="lbl" for="prod-${i}">Продукты, через запятую</label>
+        <input type="text" id="prod-${i}">
+      </section>`).join("");
+    DAY_NAMES.forEach((_, i) => {
+      const day = days[i] || {};
+      $("dish-" + i).value = day.dish || "";
+      $("prod-" + i).value = (day.products || []).join(", ");
+    });
+  }
+
+  function showDates() {
+    const start = fromISO($("week").value);
+    DAY_NAMES.forEach((_, i) => {
+      const dt = new Date(start); dt.setDate(dt.getDate() + i);
+      $("date-" + i).textContent = dt.getDate() + " " + MONTHS[dt.getMonth()];
+    });
+  }
+
+  function collect() {
+    return {
+      weekStart: $("week").value,
+      days: DAY_NAMES.map((_, i) => ({
+        dish: $("dish-" + i).value.trim(),
+        products: $("prod-" + i).value.split(",").map(s => s.trim()).filter(Boolean)
+      }))
+    };
+  }
+
+  async function load() {
+    let data = null;
+    if (token) {
+      try {
+        const r = await fetch(API + "?ref=main", { headers: headers(), cache: "no-store" });
+        if (r.ok) data = JSON.parse(b64dec((await r.json()).content));
+      } catch (e) {}
+    }
+    if (!data) {
+      const r = await fetch("menu.json?t=" + Date.now(), { cache: "no-store" });
+      data = await r.json();
+    }
+    $("week").value = data.weekStart;
+    buildDays(data.days);
+    showDates();
+    setStatus(token ? "Меню загружено." : "Меню загружено. Чтобы сохранять, добавьте ключ GitHub выше.");
+  }
+
+  async function save() {
+    if (!token) { $("keybox").open = true; setStatus("Сначала добавьте ключ GitHub.", "bad"); return; }
+    const data = collect();
+    if (!data.weekStart) { setStatus("Выберите дату начала недели.", "bad"); return; }
+    $("save").disabled = true;
+    setStatus("Сохраняю…");
+    try {
+      const cur = await fetch(API + "?ref=main", { headers: headers(), cache: "no-store" });
+      if (cur.status === 401) throw new Error("Ключ не подходит. Создайте новый и вставьте его выше.");
+      if (!cur.ok && cur.status !== 404) throw new Error("GitHub не дал доступ (" + cur.status + "). Проверьте, что у ключа есть Contents: Read and write для menu.");
+      const body = {
+        message: "Menu for " + data.weekStart,
+        content: b64enc(JSON.stringify(data, null, 2) + "\n"),
+        branch: "main"
+      };
+      if (cur.ok) body.sha = (await cur.json()).sha;
+      const put = await fetch(API, { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (put.status === 401) throw new Error("Ключ не подходит. Создайте новый и вставьте его выше.");
+      if (!put.ok) throw new Error("Не сохранилось (" + put.status + "). Проверьте права ключа: Contents: Read and write.");
+      setStatus("Сохранено. Сайт обновится примерно через минуту.", "ok");
+    } catch (e) {
+      setStatus(e.message.startsWith("Failed to fetch") ? "Нет связи с GitHub. Проверьте интернет и попробуйте снова." : e.message, "bad");
+    } finally {
+      $("save").disabled = false;
+    }
+  }
+
+  $("week").addEventListener("change", () => {
+    if (!$("week").value) return;
+    $("week").value = toISO(monday(fromISO($("week").value)));
+    showDates();
+  });
+  $("nextweek").addEventListener("click", () => {
+    const dt = fromISO($("week").value || toISO(monday(new Date())));
+    dt.setDate(dt.getDate() + 7);
+    $("week").value = toISO(dt);
+    showDates();
+  });
+  $("savekey").addEventListener("click", () => {
+    const v = $("token").value.trim();
+    if (!v) return;
+    token = v; $("token").value = "";
+    try { localStorage.setItem("gh-token", token); } catch (e) {}
+    showKeyState(); $("keybox").open = false;
+    setStatus("Ключ сохранён на этом устройстве.", "ok");
+  });
+  $("forgetkey").addEventListener("click", () => {
+    token = "";
+    try { localStorage.removeItem("gh-token"); } catch (e) {}
+    showKeyState(); setStatus("Ключ удалён с этого устройства.");
+  });
+  $("save").addEventListener("click", save);
+
+  showKeyState();
+  if (!token) $("keybox").open = true;
+  load().catch(() => setStatus("Не получилось загрузить меню. Обновите страницу.", "bad"));
+</script>
+</body>
+</html>

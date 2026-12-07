@@ -94,6 +94,7 @@
   .day.today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .dhead { display: flex; align-items: baseline; gap: 10px; padding: 14px 16px 4px; }
   .dish { padding: 0 16px 16px; font-size: 1.1rem; font-weight: 500; min-width: 0; }
+  .empty { color: var(--muted); }
   .buy { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .chip {
     font-size: 0.8rem; line-height: 1.3; color: var(--herb);
@@ -171,93 +172,86 @@
 </div>
 
 <script>
-  // ===== Edit only this block each week =====
-  const WEEK_START = "2026-12-14"; // Monday, YYYY-MM-DD
-  // One dish per day: ["Dish", ["product", "product", ...]]
-  const MENU = [
-    ["Куриный суп-лапша.", // Понедельник
-      ["курица для супа", "лапша", "картофель", "морковь", "лук", "зелень"]],
-    ["Гречка с фрикадельками.", // Вторник
-      ["гречка", "фарш", "лук", "томатная паста", "сметана"]],
-    ["Макароны с курицей.", // Среда
-      ["макароны", "куриное филе", "лук", "сливки", "сыр"]],
-    ["Оджахури на сковороде.", // Четверг
-      ["свинина", "картофель", "лук", "болгарский перец", "помидоры", "чеснок", "зелень", "хмели-сунели"]],
-    ["Щаверма.", // Пятница
-      ["лаваш", "куриное филе", "капуста", "помидоры", "огурцы", "чеснок", "сметана"]],
-    ["Рис с мясом.", // Суббота
-      ["рис", "мясо (свинина или говядина)", "морковь", "лук", "чеснок"]],
-    ["Пельмени + салат «Цезарь» с соусом на сметане.", // Воскресенье
-      ["пельмени", "сметана", "куриное филе", "салат романо", "помидоры черри", "сухарики", "пармезан", "чеснок"]]
-  ];
-  // ===========================================
-
+  // The menu lives in menu.json. Edit it from admin.html.
   const DAY_NAMES = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
   const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
-  const [y, m, d] = WEEK_START.split("-").map(Number);
-  const start = new Date(y, m - 1, d);
-  const dayDate = i => new Date(y, m - 1, d + i);
-  const fmt = dt => dt.getDate() + " " + MONTHS[dt.getMonth()];
+  function render(data) {
+    const WEEK_START = data.weekStart;
+    const MENU = data.days.map(day => [day.dish || "", day.products || []]);
 
-  const end = dayDate(6);
-  document.getElementById("range").textContent =
-    start.getMonth() === end.getMonth()
-      ? start.getDate() + "–" + fmt(end)
-      : fmt(start) + " – " + fmt(end);
+    const [y, m, d] = WEEK_START.split("-").map(Number);
+    const start = new Date(y, m - 1, d);
+    const dayDate = i => new Date(y, m - 1, d + i);
+    const fmt = dt => dt.getDate() + " " + MONTHS[dt.getMonth()];
 
-  const now = new Date();
-  const todayKey = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  let todayIndex = -1;
-  for (let i = 0; i < 7; i++) if (dayDate(i).getTime() === todayKey) todayIndex = i;
+    const end = dayDate(6);
+    document.getElementById("range").textContent =
+      start.getMonth() === end.getMonth()
+        ? start.getDate() + "–" + fmt(end)
+        : fmt(start) + " – " + fmt(end);
 
-  const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-  document.getElementById("days").innerHTML = MENU.map(([t, buy], i) => `
-    <article class="day${i === todayIndex ? " today" : ""}">
-      <div class="dhead">
-        <span class="dname">${DAY_NAMES[i]}</span>
-        <span class="ddate">${fmt(dayDate(i))}</span>
-        ${i === todayIndex ? '<span class="badge">сегодня</span>' : ""}
-      </div>
-      <div class="dish">
-        ${esc(t)}
-        <div class="buy">${buy.map(p => `<span class="chip">${esc(p)}</span>`).join("")}</div>
-      </div>
-    </article>
-  `).join("");
+    const now = new Date();
+    const todayKey = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    let todayIndex = -1;
+    for (let i = 0; i < 7; i++) if (dayDate(i).getTime() === todayKey) todayIndex = i;
 
-  // Weekly shopping list: every product once, with how many dishes need it.
-  const uses = new Map();
-  MENU.forEach(([, buy]) => buy.forEach(p => uses.set(p, (uses.get(p) || 0) + 1)));
-  const items = [...uses.keys()].sort((a, b) => a.localeCompare(b, "ru"));
+    document.getElementById("days").innerHTML = MENU.map(([t, buy], i) => `
+      <article class="day${i === todayIndex ? " today" : ""}">
+        <div class="dhead">
+          <span class="dname">${DAY_NAMES[i]}</span>
+          <span class="ddate">${fmt(dayDate(i))}</span>
+          ${i === todayIndex ? '<span class="badge">сегодня</span>' : ""}
+        </div>
+        <div class="dish">
+          ${t ? esc(t) : '<span class="empty">Пока не решили</span>'}
+          ${buy.length ? `<div class="buy">${buy.map(p => `<span class="chip">${esc(p)}</span>`).join("")}</div>` : ""}
+        </div>
+      </article>
+    `).join("");
 
-  const KEY = "shop-" + WEEK_START;
-  let checked = new Set();
-  try { checked = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...checked])); } catch (e) {} };
+    // Weekly shopping list: every product once, with how many dishes need it.
+    const uses = new Map();
+    MENU.forEach(([, buy]) => buy.forEach(p => uses.set(p, (uses.get(p) || 0) + 1)));
+    const items = [...uses.keys()].sort((a, b) => a.localeCompare(b, "ru"));
 
-  const list = document.getElementById("shoplist");
-  const countEl = document.getElementById("count");
-  const updateCount = () => { countEl.textContent = (items.length - checked.size) + " из " + items.length; };
+    const KEY = "shop-" + WEEK_START;
+    let checked = new Set();
+    try { checked = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...checked])); } catch (e) {} };
 
-  list.innerHTML = items.map((p, k) => `
-    <li><label for="item-${k}">
-      <input type="checkbox" id="item-${k}" data-p="${esc(p)}"${checked.has(p) ? " checked" : ""}>
-      <span class="name">${esc(p)}</span>
-      ${uses.get(p) > 1 ? `<span class="used">в ${uses.get(p)} блюдах</span>` : ""}
-    </label></li>
-  `).join("");
+    const list = document.getElementById("shoplist");
+    const countEl = document.getElementById("count");
+    const updateCount = () => { countEl.textContent = (items.length - checked.size) + " из " + items.length; };
 
-  list.addEventListener("change", e => {
-    const p = e.target.dataset.p;
-    e.target.checked ? checked.add(p) : checked.delete(p);
-    save(); updateCount();
-  });
-  document.getElementById("reset").addEventListener("click", () => {
-    checked.clear(); save(); updateCount();
-    list.querySelectorAll("input").forEach(i => { i.checked = false; });
-  });
-  updateCount();
+    list.innerHTML = items.map((p, k) => `
+      <li><label for="item-${k}">
+        <input type="checkbox" id="item-${k}" data-p="${esc(p)}"${checked.has(p) ? " checked" : ""}>
+        <span class="name">${esc(p)}</span>
+        ${uses.get(p) > 1 ? `<span class="used">в ${uses.get(p)} блюдах</span>` : ""}
+      </label></li>
+    `).join("");
+
+    list.addEventListener("change", e => {
+      const p = e.target.dataset.p;
+      e.target.checked ? checked.add(p) : checked.delete(p);
+      save(); updateCount();
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      checked.clear(); save(); updateCount();
+      list.querySelectorAll("input").forEach(i => { i.checked = false; });
+    });
+    updateCount();
+  }
+
+  fetch("menu.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(() => {
+      document.getElementById("days").innerHTML =
+        '<p class="empty">Не получилось загрузить меню. Обновите страницу.</p>';
+    });
 </script>
 </body>
 </html>
