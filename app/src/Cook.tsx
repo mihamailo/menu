@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Minus, Pencil, CalendarDays, Plus } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { formatAmount, recipeSteps, type Dish, type Product } from "./model";
 
 // Keep the screen on while the recipe is open, where the browser allows it.
@@ -123,12 +123,10 @@ export function Cook({
       )}
       <div className="pair">
         <button type="button" className="link" onClick={editRecipe}>
-          <Pencil />
           Изменить рецепт
         </button>
         {editPlan && (
           <button type="button" className="link" onClick={editPlan}>
-            <CalendarDays />
             Изменить план
           </button>
         )}

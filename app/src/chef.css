@@ -1,17 +1,10 @@
-.menu-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.menu-heading h1 {
-  line-height: 1.08;
-}
 button.chef,
 button.chef:hover {
   background: transparent;
   padding: 0;
   flex: none;
-  width: 130px;
+  width: 150px;
+  min-height: 0;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -214,24 +207,10 @@ button.chef:hover {
     transform: translateY(-31px) scale(0.7) rotate(-10deg);
   }
 }
-@media (max-width: 700px) {
-  .menu-heading {
-    gap: 6px;
-  }
-  .menu-heading h1 {
-    font-size: clamp(18px, 5.3vw, 25px);
-  }
+@media (max-width: 600px) {
   button.chef,
   button.chef:hover {
-    width: clamp(76px, 24vw, 110px);
-  }
-  .menu-heading + .primary {
-    flex: none;
-  }
-}
-@media (max-width: 365px) {
-  .menu-heading + .primary svg {
-    display: none;
+    width: 118px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

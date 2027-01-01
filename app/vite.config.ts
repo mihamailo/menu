@@ -15,8 +15,8 @@ export default defineConfig({
         name: "Наше меню",
         short_name: "Меню",
         lang: "ru",
-        theme_color: "#214d3d",
-        background_color: "#f8f9f6",
+        theme_color: "#ffffff",
+        background_color: "#ffffff",
         display: "standalone",
         start_url: "./",
         icons: [192, 512].map((size) => ({
@@ -26,7 +26,10 @@ export default defineConfig({
         })),
       },
       workbox: {
-        globPatterns: ["**/*.{html,js,css,png}"],
+        globPatterns: [
+          "**/*.{html,js,css,png}",
+          "assets/nunito-{cyrillic,latin}-wght-*.woff2",
+        ],
         navigateFallback: "index.html",
       },
     }),

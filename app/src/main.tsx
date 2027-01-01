@@ -4,10 +4,12 @@ import { MantineProvider } from "@mantine/core";
 import { createClient } from "@supabase/supabase-js";
 import { seed } from "./seed";
 import type { Data } from "./model";
+import { Chef } from "./Chef";
 import { Planner } from "./Planner";
 import { SharedMenu, type SharedState } from "./shared";
 import { applyTicks, clearSaved, readSaved, type Snapshot } from "./sync";
 import "@mantine/core/styles.css";
+import "@fontsource-variable/nunito";
 import "./style.css";
 
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
@@ -170,6 +172,7 @@ function App() {
         />
       ) : (
         <main className="login">
+          <Chef />
           <h1>Наше меню</h1>
           {user === null ? (
             <form

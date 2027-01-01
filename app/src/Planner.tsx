@@ -6,21 +6,12 @@ import { Cook } from "./Cook";
 import { byDepartment, department, departments } from "./departments";
 import { same } from "./sync";
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  BookOpen,
-  ShoppingBasket,
-  Carrot,
   Plus,
-  Sparkles,
   Heart,
   Trash2,
-  ArrowRight,
-  Copy,
   Check,
-  Users,
-  House,
 } from "lucide-react";
 import {
   type Data,
@@ -41,12 +32,11 @@ import {
   atHome,
 } from "./model";
 
-const icons = {
-  menu: CalendarDays,
-  dishes: BookOpen,
-  products: Carrot,
-  shopping: ShoppingBasket,
-};
+const plural = new Intl.PluralRules("ru");
+const count = (n: number, one: string, few: string, many: string) =>
+  n +
+  " " +
+  (({ one, few } as Record<string, string>)[plural.select(n)] ?? many);
 const fmt = (
   date: string,
   options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" },
@@ -172,27 +162,28 @@ export function Planner({
           {group.map((r) => {
             const on = checked.includes(r.key);
             return (
-              <div className="line" key={r.key}>
+              <div className="line row" key={r.key}>
                 <button
                   className={"grow tick " + (on ? "done" : "")}
+                  aria-pressed={on}
                   onClick={() => tick(r.key, !on)}
                 >
                   <i>{on && <Check size={15} />}</i>
-                  {r.name}
+                  <span>{r.name}</span>
                   <small>{r.amount}</small>
                 </button>
                 {!on && !r.extra && (
                   <button
                     className="home"
                     aria-label={"Есть дома: " + r.name}
-                    title="Есть дома"
                     onClick={() => tick(atHome(r.key), true)}
                   >
-                    <House />
+                    Есть дома
                   </button>
                 )}
                 {r.extra && (
                   <button
+                    className="icon"
                     aria-label="Удалить"
                     onClick={() =>
                       save({
@@ -214,9 +205,10 @@ export function Planner({
         <details className="department">
           <summary>Есть дома · {home.length}</summary>
           {home.map((r) => (
-            <div className="line" key={r.key}>
+            <div className="line row" key={r.key}>
               <span className="grow">{r.name}</span>
               <button
+                className="home"
                 aria-label={"Вернуть в список: " + r.name}
                 onClick={() => tick(atHome(r.key), false)}
               >
@@ -226,7 +218,7 @@ export function Planner({
           ))}
         </details>
       )}
-      {!rows.length && <p>Список пока пуст</p>}
+      {!rows.length && <p className="nothing">Список пока пуст</p>}
     </>
   );
   async function commit(change: Partial<Data>) {
@@ -347,6 +339,7 @@ export function Planner({
           {products.some((x) => x.id === p.id) && !links.length && (
             <button
               type="button"
+              className="danger"
               onClick={() =>
                 confirm("Удалить продукт?") &&
                 commit({ products: products.filter((x) => x.id !== p.id) })
@@ -389,12 +382,13 @@ export function Planner({
             />
           </label>
           <small>Категории для поиска · необязательно</small>
-          <div className="flex">
+          <div className="chips">
             {slots.map((s) => (
               <button
                 key={s}
                 type="button"
-                className={d.slots.includes(s) ? "active" : ""}
+                className="chip"
+                aria-pressed={d.slots.includes(s)}
                 onClick={() =>
                   patch({
                     slots: d.slots.includes(s)
@@ -428,9 +422,9 @@ export function Planner({
               />
             </label>
           </div>
-          <strong>Ингредиенты на всё блюдо</strong>
+          <h3>Ингредиенты на всё блюдо</h3>
           {d.ingredients.map((i, n) => (
-            <div className="line" key={i.product}>
+            <div className="line ingredient" key={i.product}>
               <span className="grow">{product(i.product).name}</span>
               <input
                 aria-label="Количество"
@@ -452,9 +446,10 @@ export function Planner({
                   })
                 }
               />
-              {product(i.product).unit}
+              <span className="unit">{product(i.product).unit}</span>
               <button
                 type="button"
+                className="icon"
                 aria-label="Убрать"
                 onClick={() =>
                   patch({ ingredients: d.ingredients.filter((x) => x !== i) })
@@ -511,6 +506,7 @@ export function Planner({
           {dishes.some((x) => x.id === d.id) && !used && (
             <button
               type="button"
+              className="danger"
               onClick={() =>
                 confirm("Удалить блюдо?") &&
                 commit({ dishes: dishes.filter((x) => x.id !== d.id) })
@@ -641,6 +637,7 @@ export function Planner({
                   {i > 0 && (
                     <button
                       type="button"
+                      className="icon"
                       aria-label={"Убрать блюдо " + (offset + i + 1)}
                       onClick={() =>
                         edit({
@@ -665,7 +662,6 @@ export function Planner({
                   edit({ ...e, extra: [...selected.slice(1), ""] })
                 }
               >
-                <Plus />
                 Ещё блюдо
               </button>
             )}
@@ -709,13 +705,14 @@ export function Planner({
           <>
             <button
               type="button"
+              className="link"
               onClick={() => change({ id: uid(), date: add(b.date, b.days) })}
             >
-              <Copy />
               Копировать на другую дату
             </button>
             <button
               type="button"
+              className="danger"
               onClick={() => savePlan(batches.filter((x) => x.id !== b.id))}
             >
               Удалить из меню
@@ -725,114 +722,99 @@ export function Planner({
       </form>
     );
   }
+  const weekSwitch = (
+    <div className="week-switch" role="group" aria-label="Выбор недели">
+      <button aria-label="Предыдущая неделя" onClick={() => moveWeek(-1)}>
+        <ChevronLeft />
+      </button>
+      <div className="week-dates" aria-live="polite" aria-atomic="true">
+        <span>{range}</span>
+        {week === currentWeek ? (
+          <small>Эта неделя</small>
+        ) : (
+          <button onClick={() => selectWeek(null)}>К текущей неделе</button>
+        )}
+      </div>
+      <button aria-label="Следующая неделя" onClick={() => moveWeek(1)}>
+        <ChevronRight />
+      </button>
+    </div>
+  );
   return (
     <div className={busy ? "busy" : ""}>
-      <header>
-        <div className="wrap">
-          <strong>
-            <img width="38" src={import.meta.env.BASE_URL + "180.png"} />
-            Наше меню
-          </strong>
-          <nav aria-label="Разделы">
-            {routes.map(({ id, name }) => {
-              const Icon = icons[id];
-              return (
-                <a
-                  key={id}
-                  onClick={followRoute}
-                  href={routeHref(id, selectedWeek)}
-                  aria-current={tab === id ? "page" : undefined}
-                  className={tab === id ? "active" : ""}
-                >
-                  <Icon />
-                  {name}
-                </a>
-              );
-            })}
-          </nav>
-          <small>
-            <Users />
-            {account}
-          </small>
-        </div>
+      <header className="top">
+        <nav className="wrap" aria-label="Разделы">
+          {routes.map(({ id, name }) => (
+            <a
+              key={id}
+              onClick={followRoute}
+              href={routeHref(id, selectedWeek)}
+              aria-current={tab === id ? "page" : undefined}
+            >
+              {name}
+            </a>
+          ))}
+        </nav>
       </header>
       <main className="wrap">
-        <div className="title">
-          {tab === "menu" ? (
-            <div className="menu-heading">
-              <Chef />
-              <h1>Меню на неделю</h1>
-            </div>
-          ) : (
-            <h1>{name}</h1>
-          )}
-          {tab === "menu" && (
+        {tab === "menu" ? (
+          <div className="hero">
+            <Chef />
+            <h1>Меню на неделю</h1>
+            {weekSwitch}
             <button
               className="primary"
               onClick={() => batch(week === currentWeek ? today : week, true)}
             >
-              <Sparkles />
               Заполнить
             </button>
-          )}
-          {tab === "dishes" && (
-            <button
-              className="primary"
-              onClick={() =>
-                open({
-                  kind: "dish",
-                  item: {
-                    id: uid(),
-                    name: "",
-                    description: "",
-                    steps: "",
-                    minutes: null,
-                    tags: "",
-                    slots: [],
-                    ingredients: [],
-                    favorite: false,
-                    servings: 2,
-                  },
-                })
-              }
-            >
-              <Plus />
-              Блюдо
-            </button>
-          )}
-          {tab === "products" && (
-            <button
-              className="primary"
-              onClick={() =>
-                open({
-                  kind: "product",
-                  item: { id: uid(), name: "", unit: "г", category: "Прочее" },
-                })
-              }
-            >
-              <Plus />
-              Продукт
-            </button>
-          )}
-        </div>
-        {(tab === "menu" || tab === "shopping") && (
-          <div className="week-switch" role="group" aria-label="Выбор недели">
-            <button aria-label="Предыдущая неделя" onClick={() => moveWeek(-1)}>
-              <ChevronLeft />
-            </button>
-            <div className="week-dates" aria-live="polite" aria-atomic="true">
-              <span>{range}</span>
-              {week === currentWeek ? (
-                <small>Эта неделя</small>
-              ) : (
-                <button onClick={() => selectWeek(null)}>
-                  К текущей неделе
-                </button>
-              )}
-            </div>
-            <button aria-label="Следующая неделя" onClick={() => moveWeek(1)}>
-              <ChevronRight />
-            </button>
+          </div>
+        ) : (
+          <div className="title">
+            <h1>{name}</h1>
+            {tab === "shopping" && weekSwitch}
+            {tab === "dishes" && (
+              <button
+                className="primary"
+                onClick={() =>
+                  open({
+                    kind: "dish",
+                    item: {
+                      id: uid(),
+                      name: "",
+                      description: "",
+                      steps: "",
+                      minutes: null,
+                      tags: "",
+                      slots: [],
+                      ingredients: [],
+                      favorite: false,
+                      servings: 2,
+                    },
+                  })
+                }
+              >
+                Новое блюдо
+              </button>
+            )}
+            {tab === "products" && (
+              <button
+                className="primary"
+                onClick={() =>
+                  open({
+                    kind: "product",
+                    item: {
+                      id: uid(),
+                      name: "",
+                      unit: "г",
+                      category: "Прочее",
+                    },
+                  })
+                }
+              >
+                Новый продукт
+              </button>
+            )}
           </div>
         )}
         {tab === "menu" && (
@@ -846,88 +828,108 @@ export function Planner({
                     key={date}
                     aria-current={date === today ? "date" : undefined}
                   >
-                    <div className="line">
+                    <div className="day">
                       <h2>{fmt(date, { weekday: "long" })}</h2>
                       <time dateTime={date}>{fmt(date)}</time>
                       {date === today && <span className="today">Сегодня</span>}
-                      <button
-                        aria-label={"Добавить блюдо на " + fmt(date)}
-                        onClick={() => batch(date)}
-                      >
-                        <Plus />
-                      </button>
                     </div>
-                    {scheduled.length ? (
-                      scheduled.map((b, index) => {
-                        const recipe = dish(b.dish);
-                        return (
-                          <button
-                            key={b.id}
-                            className="meal"
-                            onClick={() =>
-                              open({ kind: "cook", dish: b.dish, batch: b })
-                            }
-                          >
-                            <small>
-                              <b>Блюдо {index + 1}</b> · {b.portions} порц.
-                              {b.days > 1 &&
-                                (b.date === date
-                                  ? " · На " + b.days + " дн."
-                                  : " · Приготовлено " + fmt(b.date))}
-                            </small>
-                            {recipe.name}
-                            {recipe.ingredients.length > 0 && (
-                              <span className="ingredients">
-                                {recipe.ingredients.map((i) => (
-                                  <span key={i.product}>
-                                    {product(i.product).name}
-                                  </span>
-                                ))}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })
-                    ) : (
-                      <button className="empty" onClick={() => batch(date)}>
-                        Добавить блюдо
-                      </button>
-                    )}
+                    <button
+                      className="icon add"
+                      aria-label={"Добавить блюдо на " + fmt(date)}
+                      onClick={() => batch(date)}
+                    >
+                      <Plus />
+                    </button>
+                    <div className="meals">
+                      {scheduled.length ? (
+                        scheduled.map((b, index) => {
+                          const recipe = dish(b.dish);
+                          return (
+                            <button
+                              key={b.id}
+                              className="meal"
+                              onClick={() =>
+                                open({ kind: "cook", dish: b.dish, batch: b })
+                              }
+                            >
+                              <span className="dish-name">{recipe.name}</span>
+                              <small>
+                                {scheduled.length > 1 && (
+                                  <>
+                                    <b>Блюдо {index + 1}</b> ·{" "}
+                                  </>
+                                )}
+                                {count(
+                                  b.portions,
+                                  "порция",
+                                  "порции",
+                                  "порций",
+                                )}
+                                {b.days > 1 &&
+                                  (b.date === date
+                                    ? " · На " + b.days + " дн."
+                                    : " · Приготовлено " + fmt(b.date))}
+                              </small>
+                              {recipe.ingredients.length > 0 && (
+                                <span className="ingredients">
+                                  {recipe.ingredients
+                                    .map((i) => product(i.product).name)
+                                    .join(", ")}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <button className="empty" onClick={() => batch(date)}>
+                          Добавить блюдо
+                        </button>
+                      )}
+                    </div>
                   </article>
                 );
               })}
             </section>
-            <aside>
+            <aside className="list">
               <div className="title">
                 <h2>Покупки</h2>
                 <small>
                   {done} из {toBuy.length}
                 </small>
               </div>
-              <progress max={toBuy.length || 1} value={done} />
+              <progress
+                aria-label="Куплено"
+                max={toBuy.length || 1}
+                value={done}
+              />
               {shopping()}
               <a
                 className="link"
                 onClick={followRoute}
                 href={routeHref("shopping", selectedWeek)}
               >
-                Добавить покупку <ArrowRight />
+                Добавить покупку
               </a>
             </aside>
           </div>
         )}
         {tab === "shopping" && (
-          <section>
+          <section className="list">
             <h2>
               Куплено {done} из {toBuy.length}
             </h2>
+            <progress
+              aria-label="Куплено"
+              max={toBuy.length || 1}
+              value={done}
+            />
             <p>
               По датам готовки. Знак «+ ?» означает, что часть количества не
               указана.
             </p>
             <form
               key={week}
-              className="line"
+              className="line add-item"
               onSubmit={async (ev) => {
                 ev.preventDefault();
                 const form = ev.currentTarget,
@@ -942,102 +944,138 @@ export function Planner({
                   form.reset();
               }}
             >
-              <input name="name" required placeholder="Добавить вручную" />
-              <button className="primary" aria-label="Добавить">
-                <Plus />
-              </button>
+              <input
+                name="name"
+                required
+                autoComplete="off"
+                aria-label="Добавить вручную"
+                placeholder="Добавить вручную"
+              />
+              <button className="primary">Добавить</button>
             </form>
             {shopping()}
           </section>
         )}
         {(tab === "dishes" || tab === "products") && (
           <>
-            <div className="flex">
+            <div className="filters">
               <input
-                className="grow"
+                type="search"
+                aria-label="Поиск"
                 placeholder={
                   tab === "dishes"
                     ? "Название, продукт или тег"
-                    : "Название или категория"
+                    : "Название или отдел"
                 }
                 value={query}
                 onChange={(ev) => search(ev.target.value)}
               />
               {tab === "dishes" && (
-                <>
-                  <select
-                    value={filter}
-                    onChange={(ev) => choose(ev.target.value)}
-                  >
-                    <option value="">Все категории</option>
-                    {slots.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
+                <div className="chips">
+                  {["", ...slots].map((s) => (
+                    <button
+                      key={s}
+                      className="chip"
+                      aria-pressed={filter === s}
+                      onClick={() => choose(s)}
+                    >
+                      {s || "Все"}
+                    </button>
+                  ))}
                   <button
-                    aria-label="Избранное"
-                    className={fav ? "active" : ""}
+                    className="chip"
+                    aria-pressed={fav}
                     onClick={() => star(!fav)}
                   >
-                    <Heart />
+                    Избранные
                   </button>
-                </>
+                </div>
               )}
             </div>
-            <div className="cards">
-              {tab === "dishes"
-                ? recipes.map((d) => (
-                    <section key={d.id}>
-                      <button
-                        className="grow"
-                        onClick={() => open({ kind: "cook", dish: d.id })}
-                      >
-                        {d.name}
-                        <small>
-                          {d.servings} порц.{" "}
-                          {d.minutes && " · " + d.minutes + " мин"} ·{" "}
-                          {d.ingredients.length} прод.
-                        </small>
-                      </button>
-                      <button
-                        aria-label="Избранное"
-                        onClick={() =>
-                          save({
-                            ...data,
-                            dishes: dishes.map((x) =>
-                              x === d ? { ...d, favorite: !d.favorite } : x,
-                            ),
-                          })
-                        }
-                      >
-                        <Heart fill={d.favorite ? "currentColor" : "none"} />
-                      </button>
-                    </section>
-                  ))
-                : items.map((p) => (
-                    <section key={p.id}>
-                      <button
-                        className="grow"
-                        onClick={() => open({ kind: "product", item: p })}
-                      >
-                        {p.name} · {p.unit}
-                        <small>
-                          {department(p.name, p.category)} · Блюд —{" "}
-                          {uses(p.id).length}
-                        </small>
-                      </button>
-                    </section>
-                  ))}
-            </div>
+            {tab === "dishes" ? (
+              <div className="cards">
+                {recipes.map((d) => (
+                  <div className="card" key={d.id}>
+                    <button
+                      className="grow"
+                      onClick={() => open({ kind: "cook", dish: d.id })}
+                    >
+                      {d.name}
+                      <small>
+                        {count(
+                          d.ingredients.length,
+                          "продукт",
+                          "продукта",
+                          "продуктов",
+                        )}
+                        {" · "}
+                        {count(d.servings, "порция", "порции", "порций")}
+                        {d.minutes && " · " + d.minutes + " мин"}
+                      </small>
+                    </button>
+                    <button
+                      className="icon heart"
+                      aria-label={"В избранное: " + d.name}
+                      aria-pressed={d.favorite}
+                      onClick={() =>
+                        save({
+                          ...data,
+                          dishes: dishes.map((x) =>
+                            x === d ? { ...d, favorite: !d.favorite } : x,
+                          ),
+                        })
+                      }
+                    >
+                      <Heart fill={d.favorite ? "currentColor" : "none"} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="shelves">
+                {byDepartment(
+                  items.map((item) => ({
+                    item,
+                    department: department(item.name, item.category),
+                  })),
+                ).map(([name, group]) => (
+                  <div className="shelf" key={name}>
+                    <h2>{name}</h2>
+                    {group.map(({ item: p }) => {
+                      const used = uses(p.id).length;
+                      return (
+                        <button
+                          key={p.id}
+                          onClick={() => open({ kind: "product", item: p })}
+                        >
+                          <span>
+                            {p.name}, {p.unit}
+                          </span>
+                          <small>
+                            {used
+                              ? "в " + count(used, "блюде", "блюдах", "блюдах")
+                              : "не используется"}
+                          </small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
             {!(tab === "dishes" ? recipes : items).length && (
-              <p>Ничего не найдено</p>
+              <p className="nothing">Ничего не найдено</p>
             )}
           </>
         )}
+        <footer>{account}</footer>
       </main>
       <Modal
+        classNames={{ title: "dialog-title" }}
         opened={!!editor}
-        onClose={() => edit(null)}
+        onClose={() => {
+          if (!listOpen()) edit(null);
+        }}
         title={
           editor?.kind === "auto"
             ? "Заполнить меню"
@@ -1057,6 +1095,12 @@ export function Planner({
         {message && <p role="alert">{message}</p>}
       </Modal>
     </div>
+  );
+}
+// Escape in an open list must close the list, not the whole form.
+function listOpen() {
+  return (
+    CSS.supports("selector(:open)") && !!document.querySelector("select:open")
   );
 }
 function itemsForSelect<T extends { name: string }>(items: T[]) {

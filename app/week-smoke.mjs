@@ -126,11 +126,11 @@ try {
   await click("Блюда");
   await page.getByRole("heading", { name: "Блюда" }).waitFor();
   await click("Продукты");
-  await page.getByRole("heading", { name: "Продукты" }).waitFor();
+  await page.getByRole("heading", { name: "Продукты", exact: true }).waitFor();
   await page.goBack();
   await page.getByRole("heading", { name: "Блюда" }).waitFor();
   await page.goForward();
-  await page.getByRole("heading", { name: "Продукты" }).waitFor();
+  await page.getByRole("heading", { name: "Продукты", exact: true }).waitFor();
   await page.goto(server.resolvedUrls.local[0] + "shopping?week=2026-12-28");
   await page.reload();
   await page.getByPlaceholder("Добавить вручную").waitFor();
