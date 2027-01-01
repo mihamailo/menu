@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { seed } from "./seed";
 import type { Data } from "./model";
 import { Chef } from "./Chef";
+import { clearLink, Login, NewPassword, readRecoveryLink } from "./Login";
 import { Planner } from "./Planner";
 import { SharedMenu, type SharedState } from "./shared";
 import { applyTicks, clearSaved, readSaved, type Snapshot } from "./sync";
@@ -22,6 +23,7 @@ const fetchWithTimeout: typeof fetch = (input, init) => {
     signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
   });
 };
+const recoveryLink = readRecoveryLink();
 const db =
   url && key
     ? createClient(url, key, { global: { fetch: fetchWithTimeout } })
@@ -32,6 +34,8 @@ function hasStoredSession() {
   const project = new URL(url).hostname.split(".")[0];
   return localStorage.getItem("sb-" + project + "-auth-token") !== null;
 }
+const brokenLink =
+  "Ссылка из письма не сработала или устарела. Запросите новую.";
 const storage = "menu-v1";
 function local(): Snapshot {
   const json = localStorage.getItem(storage);
@@ -44,7 +48,11 @@ function App() {
   const [user, setUser] = useState<string | null | undefined>(() =>
     db && hasStoredSession() ? readSaved()?.user : undefined,
   );
-  const [error, warn] = useState("");
+  const [error, warn] = useState(
+    db && recoveryLink === "failed" ? brokenLink : "",
+  );
+  const [recovery, setRecovery] = useState(db ? recoveryLink : null);
+  const [email, setEmail] = useState("");
   const [snap, set] = useState<Snapshot | null>(null);
   const [shared, setShared] = useState<SharedState | null>(null);
   const menu = useRef<SharedMenu | null>(null);
@@ -65,6 +73,23 @@ function App() {
       else if (!readSaved()) warn("Нет связи с базой. Обновите страницу.");
     });
     return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!db || recovery !== "checking") return;
+    const client = db;
+    // A rejected link leaves any earlier session in place, and that one may
+    // belong to the other person, so only a confirmed link opens the form.
+    void client.auth.initialize().then(async ({ error }) => {
+      const { data } = await client.auth.getSession();
+      clearLink();
+      if (error || !data.session) {
+        warn(brokenLink);
+        setRecovery("failed");
+      } else {
+        setEmail(data.session.user.email ?? "");
+        setRecovery("ready");
+      }
+    });
   }, []);
   useEffect(() => {
     if (!db) {
@@ -128,6 +153,7 @@ function App() {
     if (db) menu.current?.tick(key, on);
     else if (data) void save(applyTicks(data, { [key]: on }));
   }
+  const recovering = recovery === "checking" || recovery === "ready";
   const logout =
     db && user ? (
       <button
@@ -162,7 +188,7 @@ function App() {
             " Ждут отправки отметки: " + shared.waiting + "."}
         </div>
       )}
-      {data ? (
+      {data && !recovering ? (
         <Planner
           data={data}
           save={save}
@@ -174,39 +200,17 @@ function App() {
         <main className="login">
           <Chef />
           <h1>Наше меню</h1>
-          {user === null ? (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                warn("");
-                const { error } = await db!.auth.signInWithPassword({
-                  email: String(f.get("email")),
-                  password: String(f.get("password")),
-                });
-                if (error) warn("Не удалось войти. Проверьте почту и пароль.");
-              }}
-            >
-              <label>
-                Почта
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  required
-                />
-              </label>
-              <label>
-                Пароль
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
-              <button className="primary">Войти</button>
-            </form>
+          {db && recovery === "ready" ? (
+            <NewPassword
+              db={db}
+              warn={warn}
+              email={email}
+              done={() => setRecovery(null)}
+            />
+          ) : recovery === "checking" ? (
+            "Загрузка…"
+          ) : db && user === null ? (
+            <Login db={db} warn={warn} />
           ) : (
             logout || "Загрузка…"
           )}
