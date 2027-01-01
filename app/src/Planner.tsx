@@ -57,11 +57,13 @@ type Editor =
 export function Planner({
   data,
   save,
+  tick,
   busy,
   account,
 }: {
   data: Data;
   save: (d: Data) => Promise<boolean>;
+  tick: (key: string, on: boolean) => void;
   busy: boolean;
   account: ReactNode;
 }) {
@@ -156,14 +158,7 @@ export function Planner({
           <div className="line" key={r.key}>
             <button
               className={"grow tick " + (on ? "done" : "")}
-              onClick={() =>
-                save({
-                  ...data,
-                  checked: on
-                    ? checked.filter((k) => k !== r.key)
-                    : [...checked, r.key],
-                })
-              }
+              onClick={() => tick(r.key, !on)}
             >
               <i>{on && <Check size={15} />}</i>
               {r.name}

@@ -1,18 +1,36 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MantineProvider } from "@mantine/core";
 import { createClient } from "@supabase/supabase-js";
 import { seed } from "./seed";
 import type { Data } from "./model";
 import { Planner } from "./Planner";
+import { SharedMenu, type SharedState } from "./shared";
+import { applyTicks, clearSaved, readSaved, type Snapshot } from "./sync";
 import "@mantine/core/styles.css";
 import "./style.css";
 
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
   import.meta.env;
-const db = url && key ? createClient(url, key) : null;
+// A hung request on a weak connection must count as a failure.
+const fetchWithTimeout: typeof fetch = (input, init) => {
+  const timeout = AbortSignal.timeout(15000);
+  return fetch(input, {
+    ...init,
+    signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+  });
+};
+const db =
+  url && key
+    ? createClient(url, key, { global: { fetch: fetchWithTimeout } })
+    : null;
+// Without a connection Supabase reports an expired session as missing, but
+// leaves it in storage until the server rejects it.
+function hasStoredSession() {
+  const project = new URL(url).hostname.split(".")[0];
+  return localStorage.getItem("sb-" + project + "-auth-token") !== null;
+}
 const storage = "menu-v1";
-type Snapshot = { body: Data; revision: number };
 function local(): Snapshot {
   const json = localStorage.getItem(storage);
   if (json) return JSON.parse(json);
@@ -21,19 +39,28 @@ function local(): Snapshot {
   return initial;
 }
 function App() {
-  const [user, setUser] = useState<string | null | undefined>();
+  const [user, setUser] = useState<string | null | undefined>(() =>
+    db && hasStoredSession() ? readSaved()?.user : undefined,
+  );
   const [error, warn] = useState("");
   const [snap, set] = useState<Snapshot | null>(null);
+  const [shared, setShared] = useState<SharedState | null>(null);
+  const menu = useRef<SharedMenu | null>(null);
   const [busy, lock] = useState(false);
+  const data = db ? shared?.data : snap?.body;
   useEffect(() => {
     if (!db) {
       if (url || key) warn("Проверьте настройки Supabase.");
       else set(local());
       return;
     }
-    const { data } = db.auth.onAuthStateChange((_, session) => {
-      setUser(session?.user.id ?? null);
-      if (!session) set(null);
+    const { data } = db.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        setUser(session.user.id);
+        // Supabase calls must not run inside this callback.
+        setTimeout(() => void menu.current?.refresh());
+      } else if (event === "SIGNED_OUT" || !hasStoredSession()) setUser(null);
+      else if (!readSaved()) warn("Нет связи с базой. Обновите страницу.");
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -45,37 +72,9 @@ function App() {
     }
     if (!user) return;
     const client = db;
-    let active = true;
-    async function refresh() {
-      const { data, error } = await client
-        .from("household_menu")
-        .select()
-        .eq("id", 1)
-        .maybeSingle();
-      if (!active) return;
-      if (error || !data) {
-        warn(
-          error
-            ? "Нет связи с базой. Обновите страницу."
-            : "Нет доступа к семейному меню.",
-        );
-        set(null);
-        return;
-      }
-      if (!data.body) {
-        const { error } = await client
-          .from("household_menu")
-          .update({ body: seed(), revision: 1 })
-          .eq("revision", 0)
-          .eq("id", 1);
-        if (error) {
-          warn("Не удалось создать меню.");
-          return;
-        }
-        return refresh();
-      }
-      set((old) => (!old || old.revision < data.revision ? data : old));
-    }
+    const current = new SharedMenu(client, user, setShared, warn);
+    menu.current = current;
+    const refresh = () => void current.refresh();
     const channel = client
       .channel("menu")
       .on(
@@ -84,45 +83,36 @@ function App() {
         refresh,
       )
       .subscribe((status) => {
-        if (status === "SUBSCRIBED") void refresh();
+        if (status === "SUBSCRIBED") refresh();
       });
-    void refresh();
+    refresh();
     window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
     const timer = setInterval(refresh, 60000);
     return () => {
-      active = false;
+      current.stop();
+      menu.current = null;
+      setShared(null);
       clearInterval(timer);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
       void client.removeChannel(channel);
     };
   }, [user]);
   async function save(body: Data) {
-    if (!snap || busy) return false;
+    if (!data || busy) return false;
     lock(true);
     warn("");
     try {
+      if (db) return (await menu.current?.save(body, data)) ?? false;
+      if (!snap) return false;
       const next = { body, revision: snap.revision + 1 };
-      if (db) {
-        const { data, error } = await db
-          .from("household_menu")
-          .update(next)
-          .eq("id", 1)
-          .eq("revision", snap.revision)
-          .select("revision")
-          .maybeSingle();
-        if (error) throw error;
-        if (!data) {
-          warn("Меню изменилось. Обновите страницу и повторите правку.");
-          return false;
-        }
-      } else {
-        if (local().revision !== snap.revision) {
-          set(local());
-          warn("Меню изменилось в другой вкладке. Повторите правку.");
-          return false;
-        }
-        localStorage.setItem(storage, JSON.stringify(next));
+      if (local().revision !== snap.revision) {
+        set(local());
+        warn("Меню изменилось в другой вкладке. Повторите правку.");
+        return false;
       }
+      localStorage.setItem(storage, JSON.stringify(next));
       set((old) => (old && old.revision > next.revision ? old : next));
       return true;
     } catch {
@@ -132,11 +122,22 @@ function App() {
       lock(false);
     }
   }
+  function tick(key: string, on: boolean) {
+    if (db) menu.current?.tick(key, on);
+    else if (data) void save(applyTicks(data, { [key]: on }));
+  }
   const logout =
     db && user ? (
       <button
         onClick={() => {
+          if (
+            shared?.waiting &&
+            !confirm("Есть неотправленные отметки покупок. Выйти без них?")
+          )
+            return;
           warn("");
+          menu.current?.stop();
+          clearSaved();
           void db!.auth.signOut({ scope: "local" });
         }}
       >
@@ -150,10 +151,20 @@ function App() {
           {error} ×
         </button>
       )}
-      {snap ? (
+      {shared?.offline && (
+        <div className="offline" role="status">
+          {data
+            ? "Нет связи. Показана сохранённая копия."
+            : "Нет связи с базой. Повторим автоматически."}
+          {shared.waiting > 0 &&
+            " Ждут отправки отметки: " + shared.waiting + "."}
+        </div>
+      )}
+      {data ? (
         <Planner
-          data={snap.body}
+          data={data}
           save={save}
+          tick={tick}
           busy={busy}
           account={logout ?? "На этом устройстве"}
         />

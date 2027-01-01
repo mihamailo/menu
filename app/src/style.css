@@ -388,6 +388,12 @@ section form {
   z-index: 9999;
   background: #ffded7;
 }
+.offline {
+  background: #fff1cf;
+  color: #6b4a00;
+  padding: 10px 5%;
+  text-align: center;
+}
 .busy,
 [role="alert"] {
   color: #923e1a;

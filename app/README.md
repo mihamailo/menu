@@ -1,6 +1,10 @@
 # Наше меню
 
-Use Node 24 from the app directory. Run `npm ci`, then `npm run dev`. For an installable build use `npm run build` and `npm exec -- vite preview --host 127.0.0.1 --port 4173`. Run `npm test` for the planner and local PostgreSQL tests. After building, `node smoke.mjs` checks the local PWA using installed Microsoft Edge.
+Use Node 24 from the app directory. Run `npm ci`, then `npm run dev`. For an installable build use `npm run build` and `npm exec -- vite preview --host 127.0.0.1 --port 4173`. Run `npm test` for the planner and local PostgreSQL tests. After building, `node smoke.mjs` checks the local PWA using installed Microsoft Edge. `node week-smoke.mjs` checks week switching, and `node offline-smoke.mjs` checks a lost connection against a stand-in for Supabase.
+
+## Publishing
+
+Every push to main runs [the workflow](../.github/workflows/deploy.yml): tests, build, then GitHub Pages. Pull requests only test and build. Pages must use "GitHub Actions" as its source. The repository variables VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY hold the public browser settings. Never put a service key there.
 
 ## Two-person setup
 
@@ -19,7 +23,7 @@ values (1,'FIRST_USER_UUID'),(2,'SECOND_USER_UUID');
 
 With both settings absent, each browser origin keeps its own local copy. Local edits do not automatically migrate. Both modes start from the bundled December menus in app/src. These seed files are visible to anyone who can download the bundle. The shared menu is initialized only on first use.
 
-The shared version uses one versioned JSONB document in PostgreSQL for this household. The client submits the previous revision as a condition on each update. Concurrent edits may require reopening a form. Realtime notifications trigger a fresh read. Shared mode needs connectivity. Only the local version supports offline edits.
+The shared version uses one versioned JSONB document in PostgreSQL for this household. The client submits the previous revision as a condition on each update. Concurrent edits may require reopening a form. Realtime notifications trigger a fresh read. Each device keeps a copy of the last shared menu and shows it without a connection. Shopping ticks made offline are queued on the device and sent after reconnecting. Every other shared edit needs connectivity. Signing out removes the device copy.
 
 Add products and choose units before entering recipe quantities. Each product has one unit. Clear existing quantities before changing it. Batch groceries belong to the week of cooking. Each planned day has at least one numbered dish. Add several at once with shared portions and duration, then edit each separately. Automatic planning tops up to one through four dishes per day through Sunday, including leftovers. Recipe categories are optional search filters.
 
