@@ -54,6 +54,7 @@ try {
   assert.deepEqual(names, ["Блюдо 1", "Блюдо 2", "Блюдо 3", "Блюдо 4"]);
   const last = await meals.last().innerText();
   await meals.first().click();
+  await click("Изменить план");
   await page.getByLabel("Порций в день").fill("3");
   await click("Сохранить");
   await meals
@@ -64,6 +65,7 @@ try {
   page.on("dialog", (dialog) => dialog.accept());
   for (let n = 4; n > 0; n--) {
     await meals.last().click();
+    await click("Изменить план");
     await click("Удалить из меню");
     if (n > 1) await meals.nth(n - 1).waitFor({ state: "detached" });
   }

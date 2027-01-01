@@ -1,6 +1,6 @@
 # Наше меню
 
-Use Node 24 from the app directory. Run `npm ci`, then `npm run dev`. For an installable build use `npm run build` and `npm exec -- vite preview --host 127.0.0.1 --port 4173`. Run `npm test` for the planner and local PostgreSQL tests. After building, `node smoke.mjs` checks the local PWA using installed Microsoft Edge. `node week-smoke.mjs` checks week switching, and `node offline-smoke.mjs` checks a lost connection against a stand-in for Supabase.
+Use Node 24 from the app directory. Run `npm ci`, then `npm run dev`. For an installable build use `npm run build` and `npm exec -- vite preview --host 127.0.0.1 --port 4173`. Run `npm test` for the planner and local PostgreSQL tests. After building, `node smoke.mjs` checks the local PWA using installed Microsoft Edge. `node week-smoke.mjs` checks week switching, and `node offline-smoke.mjs` checks a lost connection against a stand-in for Supabase. `node cook-smoke.mjs` checks the recipe view and the shopping list.
 
 ## Publishing
 
@@ -26,4 +26,6 @@ With both settings absent, each browser origin keeps its own local copy. Local e
 The shared version uses one versioned JSONB document in PostgreSQL for this household. The client submits the previous revision as a condition on each update. Concurrent edits may require reopening a form. Realtime notifications trigger a fresh read. Each device keeps a copy of the last shared menu and shows it without a connection. Shopping ticks made offline are queued on the device and sent after reconnecting. Every other shared edit needs connectivity. Signing out removes the device copy.
 
 Add products and choose units before entering recipe quantities. Each product has one unit. Clear existing quantities before changing it. Batch groceries belong to the week of cooking. Each planned day has at least one numbered dish. Add several at once with shared portions and duration, then edit each separately. Automatic planning tops up to one through four dishes per day through Sunday, including leftovers. Recipe categories are optional search filters.
+
+The shopping list is grouped by store department. A product in «Прочее» gets a department guessed from its name ([rules](src/departments.ts)); any other category is used as is. Marks for products already at home are stored next to the purchase ticks and apply to one week and amount. Write recipe steps one per line.
 

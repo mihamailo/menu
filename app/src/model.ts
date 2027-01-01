@@ -1,3 +1,5 @@
+import { department } from "./departments.ts";
+
 export const slots = ["Завтрак", "Обед", "Ужин", "Перекус"];
 export const units = ["г", "кг", "мл", "л", "шт", "ст. л.", "ч. л.", "уп."];
 export type Product = {
@@ -100,6 +102,17 @@ export function generate(
   }
   return result;
 }
+export const formatAmount = (amount: number) =>
+  amount.toLocaleString("ru", { maximumFractionDigits: 3 });
+// One step per line; numbers typed by hand are replaced by our own.
+export const recipeSteps = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trim().replace(/^\d+[.)]\s+/, ""))
+    .filter(Boolean);
+// Kept among the shopping ticks, so it also works offline.
+export const atHome = (key: string) => "home:" + key;
+
 export function groceries(data: Data, week: string) {
   const totals = new Map<string, { sum: number; unknown: boolean }>();
   for (const b of data.batches.filter((b) => monday(b.date) === week)) {
@@ -116,14 +129,12 @@ export function groceries(data: Data, week: string) {
     .map((p) => {
       const { sum, unknown } = totals.get(p.id)!;
       const amount = sum
-        ? sum.toLocaleString("ru", { maximumFractionDigits: 3 }) +
-          " " +
-          p.unit +
-          (unknown ? " + ?" : "")
+        ? formatAmount(sum) + " " + p.unit + (unknown ? " + ?" : "")
         : "";
       return {
         key: [week, p.id, sum, unknown, p.unit].join("/"),
         name: p.name,
+        department: department(p.name, p.category),
         amount,
         extra: "",
       };
@@ -132,6 +143,12 @@ export function groceries(data: Data, week: string) {
     ...rows,
     ...data.extras
       .filter((x) => x.week === week)
-      .map((x) => ({ key: x.id, name: x.name, amount: "", extra: x.id })),
+      .map((x) => ({
+        key: x.id,
+        name: x.name,
+        department: department(x.name),
+        amount: "",
+        extra: x.id,
+      })),
   ];
 }

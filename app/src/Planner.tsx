@@ -2,6 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Modal } from "@mantine/core";
 import { useRoute, routeHref, routes, navigate, followRoute } from "./routes";
 import { Chef } from "./Chef";
+import { Cook } from "./Cook";
+import { byDepartment, department, departments } from "./departments";
+import { same } from "./sync";
 import {
   CalendarDays,
   ChevronLeft,
@@ -17,6 +20,7 @@ import {
   Copy,
   Check,
   Users,
+  House,
 } from "lucide-react";
 import {
   type Data,
@@ -34,6 +38,7 @@ import {
   generate,
   uncoveredDay,
   groceries,
+  atHome,
 } from "./model";
 
 const icons = {
@@ -49,7 +54,14 @@ const fmt = (
 function replace<T extends { id: string }>(all: T[], item: T) {
   return [...all.filter((x) => x.id !== item.id), item];
 }
+// Shopping marks change often and never affect an open form.
+const planned = ({ products, dishes, batches }: Data) => ({
+  products,
+  dishes,
+  batches,
+});
 type Editor =
+  | { kind: "cook"; dish: string; batch?: Batch }
   | { kind: "dish"; item: Dish }
   | { kind: "product"; item: Product }
   | { kind: "batch"; item: Batch; extra?: string[] }
@@ -132,7 +144,9 @@ export function Planner({
       },
     });
   const rows = groceries(data, week);
-  const done = rows.filter((r) => checked.includes(r.key)).length;
+  const home = rows.filter((r) => checked.includes(atHome(r.key)));
+  const toBuy = rows.filter((r) => !home.includes(r));
+  const done = toBuy.filter((r) => checked.includes(r.key)).length;
   const match = (s: string) =>
     s.toLowerCase().includes(query.trim().toLowerCase());
   const recipes = dishes.filter(
@@ -148,50 +162,104 @@ export function Planner({
       ),
   );
   const items = products
-    .filter((p) => match(p.name + " " + p.category))
+    .filter((p) => match(p.name + " " + department(p.name, p.category)))
     .sort((a, b) => a.name.localeCompare(b.name, "ru"));
   const shopping = () => (
     <>
-      {rows.map((r) => {
-        const on = checked.includes(r.key);
-        return (
-          <div className="line" key={r.key}>
-            <button
-              className={"grow tick " + (on ? "done" : "")}
-              onClick={() => tick(r.key, !on)}
-            >
-              <i>{on && <Check size={15} />}</i>
-              {r.name}
-              <small>{r.amount}</small>
-            </button>
-            {r.extra && (
+      {byDepartment(toBuy).map(([name, group]) => (
+        <div className="department" key={name}>
+          <h3>{name}</h3>
+          {group.map((r) => {
+            const on = checked.includes(r.key);
+            return (
+              <div className="line" key={r.key}>
+                <button
+                  className={"grow tick " + (on ? "done" : "")}
+                  onClick={() => tick(r.key, !on)}
+                >
+                  <i>{on && <Check size={15} />}</i>
+                  {r.name}
+                  <small>{r.amount}</small>
+                </button>
+                {!on && !r.extra && (
+                  <button
+                    className="home"
+                    aria-label={"Есть дома: " + r.name}
+                    title="Есть дома"
+                    onClick={() => tick(atHome(r.key), true)}
+                  >
+                    <House />
+                  </button>
+                )}
+                {r.extra && (
+                  <button
+                    aria-label="Удалить"
+                    onClick={() =>
+                      save({
+                        ...data,
+                        extras: extras.filter((x) => x.id !== r.extra),
+                        checked: checked.filter((k) => k !== r.key),
+                      })
+                    }
+                  >
+                    <Trash2 />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {home.length > 0 && (
+        <details className="department">
+          <summary>Есть дома · {home.length}</summary>
+          {home.map((r) => (
+            <div className="line" key={r.key}>
+              <span className="grow">{r.name}</span>
               <button
-                aria-label="Удалить"
-                onClick={() =>
-                  save({
-                    ...data,
-                    extras: extras.filter((x) => x.id !== r.extra),
-                    checked: checked.filter((k) => k !== r.key),
-                  })
-                }
+                aria-label={"Вернуть в список: " + r.name}
+                onClick={() => tick(atHome(r.key), false)}
               >
-                <Trash2 />
+                Вернуть
               </button>
-            )}
-          </div>
-        );
-      })}
+            </div>
+          ))}
+        </details>
+      )}
       {!rows.length && <p>Список пока пуст</p>}
     </>
   );
   async function commit(change: Partial<Data>) {
-    if (base !== data) {
+    if (!same(planned(base), planned(data))) {
       tell("Данные изменились. Закройте окно и откройте снова.");
       return;
     }
     if (await save({ ...data, ...change })) edit(null);
   }
   function dialog(e: Editor) {
+    if (e.kind === "cook") {
+      const d = dishes.find((x) => x.id === e.dish);
+      if (!d) return <p>Этого блюда больше нет</p>;
+      const b = e.batch;
+      return (
+        <Cook
+          key={d.id + (b?.id ?? "")}
+          dish={d}
+          products={products}
+          planned={b ? b.portions * b.days : d.servings}
+          days={b?.days ?? 1}
+          editRecipe={() => open({ kind: "dish", item: d })}
+          editPlan={
+            b &&
+            (() =>
+              open({
+                kind: "batch",
+                item: batches.find((x) => x.id === b.id) ?? b,
+              }))
+          }
+        />
+      );
+    }
     if (e.kind === "product") {
       const p = e.item,
         links = uses(p.id);
@@ -224,14 +292,24 @@ export function Planner({
             />
           </label>
           <label>
-            Категория
+            Отдел магазина
             <input
+              list="departments"
+              placeholder={department(p.name)}
               value={p.category}
               onChange={(ev) =>
                 edit({ ...e, item: { ...p, category: ev.target.value } })
               }
             />
           </label>
+          <datalist id="departments">
+            {departments.map((d) => (
+              <option key={d} value={d} />
+            ))}
+          </datalist>
+          {department(p.name, p.category) !== p.category && (
+            <small>В покупках: {department(p.name, p.category)}</small>
+          )}
           <label>
             Единица измерения
             <select
@@ -410,7 +488,7 @@ export function Planner({
               ))}
           </select>
           <label>
-            Приготовление по шагам
+            Приготовление, каждый шаг с новой строки
             <textarea
               rows={4}
               value={d.steps}
@@ -786,7 +864,9 @@ export function Planner({
                           <button
                             key={b.id}
                             className="meal"
-                            onClick={() => open({ kind: "batch", item: b })}
+                            onClick={() =>
+                              open({ kind: "cook", dish: b.dish, batch: b })
+                            }
                           >
                             <small>
                               <b>Блюдо {index + 1}</b> · {b.portions} порц.
@@ -821,10 +901,10 @@ export function Planner({
               <div className="title">
                 <h2>Покупки</h2>
                 <small>
-                  {done} из {rows.length}
+                  {done} из {toBuy.length}
                 </small>
               </div>
-              <progress max={rows.length || 1} value={done} />
+              <progress max={toBuy.length || 1} value={done} />
               {shopping()}
               <a
                 className="link"
@@ -839,7 +919,7 @@ export function Planner({
         {tab === "shopping" && (
           <section>
             <h2>
-              Куплено {done} из {rows.length}
+              Куплено {done} из {toBuy.length}
             </h2>
             <p>
               По датам готовки. Знак «+ ?» означает, что часть количества не
@@ -910,7 +990,7 @@ export function Planner({
                     <section key={d.id}>
                       <button
                         className="grow"
-                        onClick={() => open({ kind: "dish", item: d })}
+                        onClick={() => open({ kind: "cook", dish: d.id })}
                       >
                         {d.name}
                         <small>
@@ -942,7 +1022,8 @@ export function Planner({
                       >
                         {p.name} · {p.unit}
                         <small>
-                          {p.category} · Блюд — {uses(p.id).length}
+                          {department(p.name, p.category)} · Блюд —{" "}
+                          {uses(p.id).length}
                         </small>
                       </button>
                     </section>
@@ -960,11 +1041,13 @@ export function Planner({
         title={
           editor?.kind === "auto"
             ? "Заполнить меню"
-            : editor?.kind === "dish"
-              ? "Блюдо"
-              : editor?.kind === "product"
-                ? "Продукт"
-                : "План готовки"
+            : editor?.kind === "cook"
+              ? "Готовим"
+              : editor?.kind === "dish"
+                ? "Блюдо"
+                : editor?.kind === "product"
+                  ? "Продукт"
+                  : "План готовки"
         }
         radius="lg"
         size="lg"
