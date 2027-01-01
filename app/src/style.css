@@ -1,0 +1,454 @@
+body {
+  background: #f7f8f4;
+  color: #21332d;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  --green: #214d3d;
+  --line: 1px solid #e4e9e3;
+}
+.wrap {
+  width: min(1060px, 93%);
+  margin: auto;
+}
+header .wrap,
+nav,
+.line,
+.title,
+.flex,
+strong,
+header small,
+a,
+button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header .wrap,
+.line,
+.title {
+  justify-content: space-between;
+}
+header {
+  background: white;
+  border-bottom: var(--line);
+  padding: 17px 0;
+}
+header strong {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+}
+img {
+  border-radius: 12px;
+}
+a,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  border: var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: white;
+  min-width: 0;
+}
+a,
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 550;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+a {
+  text-decoration: none;
+}
+a:hover,
+button:hover,
+.active,
+.link,
+article .line button {
+  background: #e8f0e9;
+  color: var(--green);
+}
+.primary {
+  background: var(--green);
+  color: white;
+  padding: 13px 20px;
+}
+.primary:hover {
+  background: #31664f;
+  color: white;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+main.wrap {
+  padding: 42px 0 120px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(23px, 4vw, 36px);
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+h2:first-letter {
+  text-transform: uppercase;
+}
+.flex {
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.week-switch {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  width: min(100%, 380px);
+  margin: 14px 0 18px;
+}
+.week-switch > button {
+  height: 44px;
+  background: #e8f0e9;
+  color: var(--green);
+}
+.week-switch > button:is(:hover, :active) {
+  background: #d7e6da;
+}
+.week-dates {
+  position: relative;
+  text-align: center;
+  font-size: clamp(15px, 4.5vw, 18px);
+  font-weight: 650;
+  line-height: 24px;
+}
+.week-dates small,
+.week-dates button {
+  margin: auto;
+  padding: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.week-dates button {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.week-dates button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 900px) {
+  .week-switch {
+    margin-inline: auto;
+  }
+}
+.grid,
+.cards,
+.pair {
+  display: grid;
+  gap: 12px;
+}
+.grid {
+  grid-template-columns: 1.8fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+section,
+aside,
+.login {
+  background: white;
+  border: var(--line);
+  border-radius: 22px;
+  padding: 26px;
+  min-width: 0;
+}
+.agenda {
+  padding: 0;
+  overflow: hidden;
+}
+.agenda article {
+  padding: 16px 22px 20px;
+}
+.agenda article + article {
+  border-top: var(--line);
+}
+.agenda article[aria-current] {
+  background: #f1f7f0;
+  box-shadow: inset 4px 0 var(--green);
+}
+.agenda .line {
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.agenda h2 {
+  font-size: 17px;
+}
+.agenda time {
+  font-size: 13px;
+  color: #66776f;
+}
+.agenda .line button {
+  margin-left: auto;
+  padding: 8px;
+}
+.today {
+  background: var(--green);
+  color: white;
+  border-radius: 20px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.empty {
+  padding: 8px 0;
+  color: #66776f;
+}
+.ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.ingredients span {
+  padding: 3px 8px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 400;
+  background: #edf1ea;
+  color: #40534b;
+}
+[aria-current] .ingredients span {
+  background: #fff;
+}
+.meal,
+.cards .grow {
+  display: block;
+  text-align: left;
+  font-size: 16px;
+  width: 100%;
+  padding: 10px;
+}
+.meal {
+  padding: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.meal small {
+  margin-bottom: 3px;
+}
+.meal small b {
+  color: var(--green);
+  font-weight: 650;
+}
+.dish-list {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.dish-list .link {
+  margin: 0;
+}
+.dish-choice {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  min-width: 0;
+}
+.dish-choice label {
+  flex: 1;
+}
+.dish-choice button {
+  min-height: 44px;
+}
+.meal + .meal {
+  margin-top: 14px;
+}
+
+small,
+p {
+  color: #68776f;
+  font-size: 14px;
+  font-weight: 400;
+  display: block;
+}
+small {
+  font-size: 13px;
+}
+.meal small,
+.cards small {
+  margin-top: 6px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--green);
+  height: 9px;
+  margin: 18px 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tick {
+  justify-content: start;
+  padding: 13px 0;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 400;
+}
+.tick small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.tick i {
+  border: 1.5px solid #afbbb4;
+  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.done {
+  text-decoration: line-through;
+  color: #7a847b;
+}
+.done i {
+  background: var(--green);
+  color: white;
+}
+.link {
+  width: 100%;
+  margin-top: 18px;
+}
+.cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+}
+.cards section {
+  display: flex;
+  padding: 12px;
+  align-items: start;
+}
+form,
+label {
+  display: grid;
+  gap: 14px;
+}
+label {
+  gap: 5px;
+  font-size: 14px;
+  min-width: 0;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  font-size: 16px;
+}
+.flex select {
+  width: auto;
+}
+form .flex {
+  margin: 0;
+  gap: 2px;
+}
+.pair {
+  grid-template-columns: 1fr 1fr;
+}
+.line input[type="number"] {
+  width: 89px;
+}
+section form {
+  margin: 20px 0;
+}
+.login {
+  margin: 10vh auto;
+  max-width: 400px;
+}
+.alert {
+  position: fixed;
+  top: 10px;
+  left: 5%;
+  width: 90%;
+  z-index: 9999;
+  background: #ffded7;
+}
+.busy,
+[role="alert"] {
+  color: #923e1a;
+}
+.busy a,
+.busy button {
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    justify-content: space-around;
+    z-index: 3;
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    border-top: var(--line);
+    gap: 0;
+  }
+  nav a {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  main.wrap {
+    padding-top: 23px;
+  }
+  .agenda article {
+    padding: 12px 14px 16px;
+  }
+  .agenda h2 {
+    font-size: 15px;
+  }
+  .agenda .line {
+    gap: 6px;
+  }
+  .today {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  section,
+  aside {
+    padding: 17px;
+  }
+  header strong {
+    font-size: 17px;
+  }
+  header small {
+    font-size: 11px;
+  }
+  .title .primary {
+    padding: 10px 8px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .flex input.grow {
+    flex-basis: 100%;
+  }
+}
