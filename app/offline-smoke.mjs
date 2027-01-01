@@ -142,6 +142,23 @@ try {
   assert.equal(await page.locator(".tick.done").count(), 3);
   console.log("Reconnected: ticks merged with the other person's change");
 
+  // A tick made by the other person must not invalidate an open recipe.
+  await page.getByRole("link", { name: "Блюда", exact: true }).click();
+  await page.locator(".cards .grow").first().click();
+  await page.getByRole("button", { name: "Изменить рецепт" }).click();
+  await page.getByLabel("Описание").fill("Моя правка");
+  row.body = { ...row.body, checked: [...row.body.checked, "theirs"] };
+  row.revision++;
+  const seen = page.waitForResponse((r) => r.request().method() === "GET");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await seen;
+  await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  assert.ok(row.body.dishes.some((d) => d.description === "Моя правка"));
+  assert.ok(row.body.checked.includes("theirs"));
+  console.log("Recipe saved after the other person's tick");
+
   await page.getByRole("button", { name: "Выйти" }).click();
   await page.getByLabel("Пароль").waitFor();
   assert.equal(

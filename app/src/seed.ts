@@ -1,6 +1,6 @@
-import a from "./dec21.json";
-import b from "./dec28.json";
-import { add, type Data, uid } from "./model";
+import a from "./dec21.json" with { type: "json" };
+import b from "./dec28.json" with { type: "json" };
+import { add, type Data, uid } from "./model.ts";
 export function seed() {
   const data: Data = {
     products: [],
