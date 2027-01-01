@@ -1,0 +1,244 @@
+.menu-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.menu-heading h1 {
+  line-height: 1.08;
+}
+button.chef,
+button.chef:hover {
+  background: transparent;
+  padding: 0;
+  flex: none;
+  width: 130px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.chef svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chef-body {
+  transform-origin: 90px 160px;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.chef-head {
+  transform-origin: 90px 106px;
+  animation: sniff 7s ease-in-out infinite;
+}
+.chef-eye,
+.twinkle,
+.love {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.chef-eye {
+  animation: blink 5s infinite;
+}
+.chef-smile {
+  opacity: 0;
+}
+.chef-tail {
+  transform-origin: 130px 145px;
+  animation: swish 2.7s ease-in-out infinite alternate;
+}
+.chef-ear {
+  transform-origin: 50px 62px;
+  animation: twitch 6s ease-in-out infinite;
+}
+.twinkle {
+  animation: glint 2.8s ease-in-out infinite;
+}
+.vapor {
+  animation: steam 2.6s ease-out infinite;
+}
+.second {
+  animation-delay: -1.3s;
+}
+.tasting .chef-smile {
+  opacity: 1;
+}
+.tasting .chef-eye {
+  visibility: hidden;
+}
+.tasting .chef-tail {
+  animation-duration: 0.42s;
+}
+.tasting .chef-head {
+  animation: nod 1.8s ease-in-out;
+}
+.tasting .chef-bowl {
+  transform-origin: 90px 136px;
+  animation: sip 1.8s ease-in-out;
+}
+.love {
+  animation: float-heart 1.55s ease-out both;
+}
+.love.second {
+  animation-delay: 0.22s;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 0.975);
+  }
+}
+@keyframes blink {
+  0%,
+  34%,
+  38%,
+  86%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  36%,
+  88% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes sniff {
+  0%,
+  58%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  24% {
+    transform: rotate(4deg);
+  }
+  72%,
+  82% {
+    transform: translateY(4px);
+  }
+  77%,
+  90% {
+    transform: translateY(0);
+  }
+}
+@keyframes swish {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes twitch {
+  0%,
+  63%,
+  71%,
+  79%,
+  100% {
+    transform: rotate(0);
+  }
+  67%,
+  75% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -17px);
+  }
+}
+@keyframes glint {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.1) rotate(32deg);
+    opacity: 1;
+  }
+}
+@keyframes sip {
+  0%,
+  100% {
+    transform: none;
+  }
+  26%,
+  49% {
+    transform: translateY(-21px) rotate(4deg);
+  }
+  62% {
+    transform: translateY(-23px) rotate(-3deg);
+  }
+  80% {
+    transform: translateY(1px);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  48% {
+    transform: translateY(6px) rotate(-3deg);
+  }
+  62% {
+    transform: translateY(-2px);
+  }
+  76% {
+    transform: translateY(4px) rotate(6deg);
+  }
+  88% {
+    transform: translateY(-3px) rotate(6deg);
+  }
+}
+@keyframes float-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.15);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.12) rotate(14deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-31px) scale(0.7) rotate(-10deg);
+  }
+}
+@media (max-width: 700px) {
+  .menu-heading {
+    gap: 6px;
+  }
+  .menu-heading h1 {
+    font-size: clamp(18px, 5.3vw, 25px);
+  }
+  button.chef,
+  button.chef:hover {
+    width: clamp(76px, 24vw, 110px);
+  }
+  .menu-heading + .primary {
+    flex: none;
+  }
+}
+@media (max-width: 365px) {
+  .menu-heading + .primary svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chef svg * {
+    animation: none !important;
+  }
+  .vapor {
+    opacity: 0.5;
+  }
+}
