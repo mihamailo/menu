@@ -1,149 +1,393 @@
+/* Colours come from Ryzhik: teal bowl, orange fur, dark brown outline. */
+:root {
+  --ink: #3a2224;
+  --muted: #776264;
+  --teal: #126459;
+  --teal-dark: #0c4a42;
+  --teal-soft: #e6f3f0;
+  --teal-mid: #cfe7e1;
+  --orange: #f56d26;
+  --orange-soft: #fff0e2;
+  --orange-mid: #ffe1c7;
+  --rust: #ac3515;
+  --edge: #cdbfbd;
+  --line: 1px solid #ece4e2;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23776264' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
 body {
-  background: #f7f8f4;
-  color: #21332d;
+  background: white;
+  color: var(--ink);
   font:
-    16px/1.45 system-ui,
+    500 16px/1.45 "Nunito Variable",
+    system-ui,
     sans-serif;
-  --green: #214d3d;
-  --line: 1px solid #e4e9e3;
 }
 .wrap {
-  width: min(1060px, 93%);
-  margin: auto;
-}
-header .wrap,
-nav,
-.line,
-.title,
-.flex,
-strong,
-header small,
-a,
-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-header .wrap,
-.line,
-.title {
-  justify-content: space-between;
-}
-header {
-  background: white;
-  border-bottom: var(--line);
-  padding: 17px 0;
-}
-header strong {
-  font-size: 20px;
-  letter-spacing: -0.7px;
-}
-img {
-  border-radius: 12px;
-}
-a,
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-  border: var(--line);
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: white;
-  min-width: 0;
-}
-a,
-button {
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 550;
-  justify-content: center;
-  overflow-wrap: anywhere;
-}
-a {
-  text-decoration: none;
-}
-a:hover,
-button:hover,
-.active,
-.link,
-article .line button {
-  background: #e8f0e9;
-  color: var(--green);
-}
-.primary {
-  background: var(--green);
-  color: white;
-  padding: 13px 20px;
-}
-.primary:hover {
-  background: #31664f;
-  color: white;
-}
-svg {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  stroke-width: 1.8;
-}
-main.wrap {
-  padding: 42px 0 120px;
+  width: min(1080px, 100% - 48px);
+  margin-inline: auto;
 }
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
 h1 {
-  font-size: clamp(23px, 4vw, 36px);
-  letter-spacing: -0.045em;
+  font-size: clamp(27px, 4vw, 40px);
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 h2 {
-  font-size: 21px;
-  letter-spacing: -0.035em;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 h2:first-letter {
   text-transform: uppercase;
 }
-.flex {
-  margin: 20px 0;
+h3,
+summary {
+  font-size: 15px;
+  font-weight: 800;
+}
+small,
+p {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+}
+small {
+  font-size: 14px;
+}
+
+/* Controls. Every control has a visible resting, hover and pressed state. */
+a,
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.primary {
+  flex: none;
+  padding-inline: 22px;
+  background: var(--teal);
+  color: white;
+}
+.link {
+  width: 100%;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+.danger {
+  color: var(--rust);
+}
+.icon {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  color: var(--muted);
+}
+.chips {
+  display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 40px;
+  padding: 6px 15px;
+  border: 1.5px solid var(--edge);
+  border-radius: 20px;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: white;
+}
+button:active:not(.chef, :disabled) {
+  background: var(--teal-mid);
+}
+:is(.primary, .chip[aria-pressed="true"]):active:not(:disabled) {
+  background: var(--teal-dark);
+}
+svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+form,
+label {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+label {
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color 0.14s;
+}
+:is(input, select, textarea):focus-visible {
+  border-color: var(--teal);
+  outline-width: 2px;
+  outline-offset: 0;
+}
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+input[type="number"] {
+  appearance: textfield;
+}
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+/* One arrow for selects and for the field with suggestions. */
+select,
+input[list] {
+  appearance: none;
+  padding-right: 44px;
+  background: white var(--chevron) no-repeat right 14px center / 18px;
+  text-overflow: ellipsis;
+}
+select {
+  cursor: pointer;
+}
+select:disabled {
+  background-color: #f6f2f1;
+  color: var(--muted);
+  cursor: default;
+}
+input[list]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 0;
+  width: 44px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+input[list] {
+  position: relative;
+}
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  select::picker-icon {
+    display: none;
+  }
+  select:open {
+    border-color: var(--teal);
+  }
+  ::picker(select) {
+    box-sizing: border-box;
+    width: anchor-size(width);
+    max-height: min(320px, 50vh);
+    margin-block: 6px;
+    padding: 6px;
+    border: var(--line);
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 10px 30px rgb(58 34 36 / 18%);
+    overflow-y: auto;
+  }
+  option {
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 9px;
+    white-space: normal;
+  }
+  option:disabled {
+    display: none;
+  }
+  option:checked {
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    font-weight: 700;
+  }
+  option::checkmark {
+    display: none;
+  }
+  option:is(:hover, :focus-visible) {
+    background: var(--teal-mid);
+    outline: none;
+  }
+}
+
+/* Sections */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: white;
+  border-bottom: var(--line);
+}
+nav {
+  display: flex;
+  gap: 32px;
+}
+nav a {
+  position: relative;
+  min-height: 60px;
+  padding: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 4px;
+  border-radius: 4px 4px 0 0;
+  transition: background-color 0.14s;
+}
+nav a[aria-current] {
+  color: var(--ink);
+  font-weight: 800;
+}
+nav a[aria-current]::after {
+  background: var(--orange);
+}
+main.wrap {
+  padding: 32px 0 48px;
+}
+footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.title,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+main > .title {
+  min-height: 52px;
+  margin-bottom: 24px;
+}
+.hero {
+  display: grid;
+  grid-template: "chef title fill" auto "chef week fill" auto / auto 1fr auto;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 10px;
+  margin-bottom: 28px;
+}
+.hero .chef {
+  grid-area: chef;
+}
+.hero h1 {
+  grid-area: title;
+  align-self: end;
+}
+.hero .week-switch {
+  grid-area: week;
+  align-self: start;
+}
+.hero > .primary {
+  grid-area: fill;
 }
 .week-switch {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
-  width: min(100%, 380px);
-  margin: 14px 0 18px;
+  width: min(100%, 330px);
 }
 .week-switch > button {
-  height: 44px;
-  background: #e8f0e9;
-  color: var(--green);
-}
-.week-switch > button:is(:hover, :active) {
-  background: #d7e6da;
+  padding: 0;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
 }
 .week-dates {
   position: relative;
   text-align: center;
-  font-size: clamp(15px, 4.5vw, 18px);
-  font-weight: 650;
+  font-size: 17px;
+  font-weight: 800;
   line-height: 24px;
 }
-.week-dates small,
-.week-dates button {
+.week-dates :is(small, button) {
+  min-height: 0;
   margin: auto;
   padding: 0;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
 }
 .week-dates button {
-  color: var(--green);
+  background: none !important;
+  color: var(--teal);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -152,152 +396,122 @@ h2:first-letter {
   position: absolute;
   inset: 0;
 }
-@media (max-width: 900px) {
-  .week-switch {
-    margin-inline: auto;
-  }
-}
-.grid,
-.cards,
-.pair {
-  display: grid;
-  gap: 12px;
-}
 .grid {
-  grid-template-columns: 1.8fr 1fr;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 36px;
   align-items: start;
 }
-section,
-aside,
-.login {
-  background: white;
-  border: var(--line);
-  border-radius: 22px;
-  padding: 26px;
-  min-width: 0;
-}
-.agenda {
-  padding: 0;
-  overflow: hidden;
-}
+
+/* Week */
 .agenda article {
-  padding: 16px 22px 20px;
+  display: grid;
+  grid-template: "day meals add" auto / 124px 1fr 44px;
+  gap: 4px 16px;
+  padding: 14px 12px 14px 20px;
+  border-bottom: var(--line);
 }
-.agenda article + article {
-  border-top: var(--line);
+.agenda article:is(:last-child, :has(+ [aria-current])) {
+  border-color: transparent;
 }
 .agenda article[aria-current] {
-  background: #f1f7f0;
-  box-shadow: inset 4px 0 var(--green);
+  border-color: transparent;
+  border-radius: 18px;
+  background: var(--orange-soft);
 }
-.agenda .line {
-  justify-content: flex-start;
-  gap: 8px;
-  flex-wrap: wrap;
+.day {
+  grid-area: day;
+  padding-top: 8px;
 }
-.agenda h2 {
+.day h2 {
   font-size: 17px;
 }
-.agenda time {
-  font-size: 13px;
-  color: #66776f;
-}
-.agenda .line button {
-  margin-left: auto;
-  padding: 8px;
+.day time {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
 }
 .today {
-  background: var(--green);
-  color: white;
-  border-radius: 20px;
-  padding: 3px 8px;
-  font-size: 12px;
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 800;
 }
-.empty {
-  padding: 8px 0;
-  color: #66776f;
+.add {
+  grid-area: add;
+  align-self: start;
+  color: var(--teal);
 }
-.ingredients {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
-}
-.ingredients span {
-  padding: 3px 8px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 400;
-  background: #edf1ea;
-  color: #40534b;
-}
-[aria-current] .ingredients span {
-  background: #fff;
-}
-.meal,
-.cards .grow {
-  display: block;
-  text-align: left;
-  font-size: 16px;
-  width: 100%;
-  padding: 10px;
+.meals {
+  grid-area: meals;
+  min-width: 0;
 }
 .meal {
-  padding: 0;
-  font-weight: 600;
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 500;
+}
+.dish-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 750;
   line-height: 1.35;
 }
 .meal small {
-  margin-bottom: 3px;
+  margin-top: 2px;
 }
 .meal small b {
-  color: var(--green);
-  font-weight: 650;
+  color: var(--ink);
+  font-weight: 700;
 }
-.dish-list {
-  display: grid;
-  min-width: 0;
-  gap: 12px;
+.ingredients {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
 }
-.dish-list .link {
-  margin: 0;
-}
-.dish-choice {
-  display: flex;
-  align-items: end;
-  gap: 6px;
-  min-width: 0;
-}
-.dish-choice label {
-  flex: 1;
-}
-.dish-choice button {
-  min-height: 44px;
-}
-.meal + .meal {
-  margin-top: 14px;
+.empty {
+  padding-inline: 12px;
+  color: var(--teal);
 }
 
-small,
-p {
-  color: #68776f;
-  font-size: 14px;
-  font-weight: 400;
-  display: block;
-}
-small {
-  font-size: 13px;
-}
-.meal small,
-.cards small {
-  margin-top: 6px;
+/* Shopping */
+.list {
+  padding: 24px;
+  border-radius: 22px;
+  background: var(--teal-soft);
 }
 progress {
+  display: block;
+  appearance: none;
   width: 100%;
-  accent-color: var(--green);
-  height: 9px;
-  margin: 18px 0;
+  height: 8px;
+  margin: 14px 0 20px;
+  border: none;
+  border-radius: 4px;
+  background: var(--teal-mid);
+  overflow: hidden;
+}
+::-webkit-progress-bar {
+  background: var(--teal-mid);
+}
+::-webkit-progress-value {
+  background: var(--teal);
+}
+::-moz-progress-bar {
+  background: var(--teal);
+}
+.department + .department {
+  margin-top: 18px;
+}
+.list .row {
+  gap: 0;
+  margin-inline: -10px;
+  border-radius: 12px;
+  transition: background-color 0.14s;
+}
+.list .row > span {
+  padding-left: 10px;
 }
 .grow {
   flex: 1;
@@ -306,64 +520,186 @@ progress {
 }
 .tick {
   justify-content: start;
-  padding: 13px 0;
+  gap: 12px;
+  padding: 8px 10px;
   text-align: left;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 600;
 }
 .tick small {
   margin-left: auto;
   white-space: nowrap;
 }
 .tick i {
-  border: 1.5px solid #afbbb4;
-  border-radius: 6px;
-  width: 20px;
-  height: 20px;
-  flex: none;
   display: grid;
+  flex: none;
   place-items: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #7fa59d;
+  border-radius: 7px;
+  background: white;
+  transition: border-color 0.14s;
 }
 .done {
+  color: var(--muted);
   text-decoration: line-through;
-  color: #7a847b;
 }
-.done i {
-  background: var(--green);
+.tick.done i {
+  border-color: var(--teal);
+  background: var(--teal);
   color: white;
 }
-.department + .department {
-  margin-top: 16px;
-}
-h3,
-summary {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--green);
-}
-summary {
-  cursor: pointer;
-  padding: 10px 0;
-}
 .home {
-  color: #66776f;
+  flex: none;
+  padding-inline: 10px;
+  color: #4f6f69;
+  font-size: 14px;
+  font-weight: 600;
+}
+summary {
+  width: fit-content;
+  padding: 10px 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.list > .link {
+  box-sizing: border-box;
+  margin-top: 20px;
+  background: white;
+}
+section.list {
+  max-width: 720px;
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+.title:has(+ section.list) {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.add-item {
+  margin: 18px 0 22px;
+}
+.nothing {
+  padding: 16px 0;
+}
+
+/* Dishes and products */
+.filters {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  column-gap: 36px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: var(--line);
+}
+.card .grow {
+  display: block;
+  margin-left: -12px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.card small {
+  margin-top: 2px;
+  font-weight: 500;
+}
+.heart[aria-pressed="true"] {
+  color: var(--orange);
+}
+.shelves {
+  columns: 300px;
+  column-gap: 44px;
+}
+.shelf {
+  margin-bottom: 30px;
+  break-inside: avoid;
+}
+.shelf h2 {
+  margin-bottom: 6px;
+}
+.shelf button {
+  justify-content: space-between;
+  width: calc(100% + 24px);
+  margin-inline: -12px;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+}
+.shelf small {
+  flex: none;
+  font-weight: 500;
+}
+
+/* Dialogs */
+.dialog-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+.dish-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.dish-choice {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  min-width: 0;
+}
+.dish-choice label {
+  flex: 1;
+}
+.ingredient {
+  gap: 8px;
+}
+.ingredient input {
+  flex: none;
+  width: 84px;
+}
+.unit {
+  flex: none;
+  width: 34px;
+  color: var(--muted);
+  font-size: 15px;
 }
 .cook {
   display: grid;
   gap: 16px;
 }
+.cook .pair {
+  align-items: stretch;
+}
 .cook p {
   font-size: 16px;
 }
 .cook h3 {
-  font-size: 15px;
   margin-top: 6px;
+  font-size: 17px;
 }
 .cook :is(ul, ol) {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 .cook ul li {
   display: flex;
@@ -377,31 +713,30 @@ summary {
   white-space: nowrap;
 }
 .cook ol button {
-  width: 100%;
   justify-content: flex-start;
   align-items: flex-start;
   gap: 14px;
-  padding: 12px 0;
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 10px;
   text-align: left;
   font-size: 18px;
-  font-weight: 400;
-  line-height: 1.5;
+  font-weight: 500;
 }
 .cook ol i {
-  flex: none;
   display: grid;
+  flex: none;
   place-items: center;
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #e8f0e9;
-  color: var(--green);
-  font-size: 14px;
+  background: var(--orange-mid);
+  font-size: 15px;
   font-style: normal;
-  font-weight: 650;
+  font-weight: 800;
 }
 .cook ol .done i {
-  background: var(--green);
+  background: var(--teal);
   color: white;
 }
 .stepper {
@@ -409,144 +744,205 @@ summary {
   align-items: center;
   gap: 6px;
   font-size: 18px;
-  font-weight: 650;
+  font-weight: 800;
 }
 .stepper output {
-  min-width: 28px;
+  min-width: 32px;
   text-align: center;
 }
 .stepper button {
   width: 44px;
-  height: 44px;
-  background: #e8f0e9;
-  color: var(--green);
+  padding: 0;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
 }
-.stepper button:disabled {
-  opacity: 0.4;
-}
-.link {
-  width: 100%;
-  margin-top: 18px;
-}
-.cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
-}
-.cards section {
-  display: flex;
-  padding: 12px;
-  align-items: start;
-}
-form,
-label {
-  display: grid;
-  gap: 14px;
-}
-label {
-  gap: 5px;
-  font-size: 14px;
-  min-width: 0;
-}
-input,
-select,
-textarea {
-  width: 100%;
-  font-size: 16px;
-}
-.flex select {
-  width: auto;
-}
-form .flex {
-  margin: 0;
-  gap: 2px;
-}
-.pair {
-  grid-template-columns: 1fr 1fr;
-}
-.line input[type="number"] {
-  width: 89px;
-}
-section form {
-  margin: 20px 0;
-}
+
+/* Sign-in and notices */
 .login {
-  margin: 10vh auto;
-  max-width: 400px;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  width: min(400px, 100%);
+  margin: 9vh auto;
+  padding: 0 24px;
+}
+.login form {
+  width: 100%;
 }
 .alert {
   position: fixed;
   top: 10px;
   left: 5%;
-  width: 90%;
   z-index: 9999;
-  background: #ffded7;
+  width: 90%;
+  background: #ffded3;
+  color: #7c230b;
 }
 .offline {
-  background: #fff1cf;
-  color: #6b4a00;
   padding: 10px 5%;
+  background: var(--orange-mid);
   text-align: center;
 }
-.busy,
 [role="alert"] {
-  color: #923e1a;
+  margin-top: 14px;
+  color: var(--rust);
 }
-.busy a,
-.busy button {
+.busy :is(a, button) {
   pointer-events: none;
 }
+
+/* Touch screens keep :hover after a tap, so only a real pointer gets it. */
+@media (hover: hover) {
+  button:hover:not(.chef, :active, :disabled) {
+    background: var(--teal-soft);
+  }
+  :is(.link, .week-switch > button, .stepper button):hover:not(
+      :active,
+      :disabled
+    ) {
+    background: var(--teal-mid);
+  }
+  :is(.primary, .chip[aria-pressed="true"]):hover:not(:active, :disabled) {
+    background: #0f554b;
+  }
+  .chip:hover {
+    border-color: var(--teal);
+  }
+  .danger:hover:not(:active) {
+    background: #fdeae4;
+  }
+  [aria-current] :is(.meal, .add, .empty):hover:not(:active) {
+    background: var(--orange-mid);
+  }
+  .list .row:hover {
+    background: var(--teal-mid);
+  }
+  .list .row button:hover:not(:active) {
+    background: none;
+  }
+  .tick:hover i {
+    border-color: var(--teal);
+  }
+  .home:hover {
+    color: var(--teal-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .list .icon:hover {
+    color: var(--rust);
+  }
+  .heart:hover:not(:active) {
+    background: var(--orange-soft);
+    color: var(--orange);
+  }
+  .list > .link:hover {
+    background: var(--teal-mid);
+  }
+  nav a:hover {
+    color: var(--ink);
+  }
+  nav a:hover:not([aria-current])::after {
+    background: var(--orange-mid);
+  }
+  .week-dates button:hover {
+    color: var(--teal-dark);
+    text-decoration-thickness: 2px;
+  }
+  :is(input, select, textarea):hover:not(:disabled, :focus-visible) {
+    border-color: #96807e;
+  }
+  summary:hover {
+    color: var(--teal);
+  }
+}
+
 @media (max-width: 900px) {
-  nav {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .top {
+    position: static;
+    border: none;
+  }
+  nav.wrap {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: white;
-    justify-content: space-around;
+    inset: auto 0 0;
     z-index: 3;
-    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
-    border-top: var(--line);
+    justify-content: space-around;
     gap: 0;
+    width: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: var(--line);
+    background: white;
   }
   nav a {
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-  }
-  .grid {
-    grid-template-columns: 1fr;
-  }
-  main.wrap {
-    padding-top: 23px;
-  }
-  .agenda article {
-    padding: 12px 14px 16px;
-  }
-  .agenda h2 {
+    flex: 1;
+    min-height: 56px;
     font-size: 15px;
   }
-  .agenda .line {
-    gap: 6px;
+  nav a::after {
+    inset: -1px 14% auto;
+    border-radius: 0 0 4px 4px;
   }
-  .today {
-    font-size: 11px;
-    padding: 3px 6px;
+  main.wrap {
+    padding: 18px 0 calc(84px + env(safe-area-inset-bottom));
   }
-  section,
-  aside {
-    padding: 17px;
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
-  header strong {
-    font-size: 17px;
+  .hero {
+    margin-bottom: 18px;
   }
-  header small {
-    font-size: 11px;
+}
+@media (max-width: 600px) {
+  .hero {
+    grid-template:
+      "chef title" auto
+      "chef fill" auto
+      "week week" auto / auto 1fr;
+    column-gap: 16px;
   }
-  .title .primary {
-    padding: 10px 8px;
-    font-size: 13px;
-    gap: 5px;
+  .hero > .primary {
+    align-self: start;
+    justify-self: start;
   }
-  .flex input.grow {
-    flex-basis: 100%;
+  .week-switch {
+    width: 100%;
+  }
+  .hero .week-switch {
+    margin-top: 8px;
+  }
+  main > .title {
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .agenda {
+    margin-inline: -8px;
+  }
+  .agenda article {
+    grid-template: "day add" auto "meals meals" auto / 1fr 44px;
+    gap: 0;
+    padding: 8px 4px 10px 8px;
+  }
+  .day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-self: center;
+    gap: 0 8px;
+    padding: 0;
+  }
+  .meal,
+  .empty {
+    padding-inline: 8px;
+    margin-left: -8px;
+  }
+  .meal {
+    width: calc(100% + 8px);
+  }
+  .list {
+    padding: 20px 18px;
   }
 }

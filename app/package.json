@@ -9,6 +9,7 @@
     "test": "node --test tests/*.ts"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.2",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@supabase/supabase-js": "^2.121.0",
