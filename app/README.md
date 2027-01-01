@@ -1,6 +1,6 @@
 # Наше меню
 
-Use Node 24 from the app directory. Run `npm ci`, then `npm run dev`. For an installable build use `npm run build` and `npm exec -- vite preview --host 127.0.0.1 --port 4173`. Run `npm test` for the planner and local PostgreSQL tests. After building, `node smoke.mjs` checks the local PWA using installed Microsoft Edge. `node week-smoke.mjs` checks week switching, and `node offline-smoke.mjs` checks a lost connection against a stand-in for Supabase. `node cook-smoke.mjs` checks the recipe view and the shopping list.
+Use Node 24 from the app directory. Run `npm ci`, then `npm run dev`. For an installable build use `npm run build` and `npm exec -- vite preview --host 127.0.0.1 --port 4173`. Run `npm test` for the planner and local PostgreSQL tests. After building, `node smoke.mjs` checks the local PWA using installed Microsoft Edge. `node week-smoke.mjs` checks week switching, and `node offline-smoke.mjs` checks a lost connection against a stand-in for Supabase. `node cook-smoke.mjs` checks the recipe view and the shopping list. `node password-smoke.mjs` checks password recovery against a stand-in for Supabase.
 
 ## Publishing
 
@@ -18,6 +18,15 @@ values (1,'FIRST_USER_UUID'),(2,'SECOND_USER_UUID');
 
 3. Copy .env.example to .env.local. Fill in the project URL and publishable key. Keep service keys out of the browser. Restart Vite or rebuild with those variables set.
 4. Serve app/dist over HTTPS. On iPhone open the site in Safari and use Share → Add to Home Screen. Sign in separately on each device. Check that a purchase marked on one appears on the other.
+
+## Password recovery
+
+«Забыли пароль?» emails a link that opens the app with a form for a new password. Each account needs a real mailbox. Set up the Supabase project once:
+
+1. Under Authentication → URL Configuration, set the Site URL to the published address of the app, `https://mihamailo.github.io/menu/`, and add the same address to the redirect URLs. Otherwise the link may open another page.
+2. The built-in email service only delivers to members of the Supabase organization and sends about two emails per hour. For any other address, set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+
+On iPhone the link opens in Safari, which does not share its sign-in with the Home Screen app. Set the password there, then sign in to the app with it.
 
 ## Data
 
